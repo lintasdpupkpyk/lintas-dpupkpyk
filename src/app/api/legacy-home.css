@@ -1,0 +1,973 @@
+.lintas-home-content {
+  --navy:#092542; --deep:#061a30; --blue:#1266a3; --sky:#1685c5;
+  --cyan:#3cc8e8; --gold:#ffc747; --ink:#19344d; --mut:#556f84;
+  --line:#dce7ef; --pad:clamp(20px,6vw,96px);
+  width:100%; overflow:hidden; color:var(--ink);
+  font-family:"Roboto",system-ui,sans-serif; text-align:left;
+  -webkit-font-smoothing:antialiased;
+}
+.lintas-home-content *,.lintas-home-content *::before,.lintas-home-content *::after{box-sizing:border-box}
+.lintas-home-content a{color:inherit;text-decoration:none}
+.lintas-home-content img{display:block;max-width:100%}
+.lintas-home-content ul{margin:0;padding:0;list-style:none}
+.lintas-home-content h1,.lintas-home-content h2,.lintas-home-content h3,.lintas-home-content p,.lintas-home-content figure{margin:0}
+.lintas-home-content a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.lintas-home-content .wrap{max-width:1240px;margin:0 auto}
+
+.lintas-home-content .kicker{font-size:14px;font-weight:700;color:var(--blue)}
+
+/* ---------- Tombol ---------- */
+.lintas-home-content .btn{display:inline-flex;align-items:center;gap:14px;min-height:54px;padding:0 24px;
+  border-radius:10px;font-size:15px;font-weight:700;transition:background .25s,transform .25s,color .25s}
+.lintas-home-content .btn-gold{color:#102c47;background:var(--gold);box-shadow:0 12px 30px rgba(255,199,71,.22)}
+.lintas-home-content .btn-gold:hover{color:#102c47;background:#ffd978;transform:translateY(-2px)}
+.lintas-home-content .btn-ghost{padding:0 6px;color:#fff;text-decoration:underline;text-underline-offset:6px;
+  text-decoration-color:rgba(255,255,255,.4)}
+.lintas-home-content .btn-ghost:hover{color:var(--gold);text-decoration-color:var(--gold)}
+
+/* ---------- Hero ---------- */
+.lintas-home-content .hero{position:relative;isolation:isolate;display:flex;align-items:center;
+  min-height:max(700px,100svh);padding:150px var(--pad) 90px;color:#fff;background:var(--navy);overflow:hidden}
+.lintas-home-content .hero-bg{position:absolute;inset:0;z-index:-3;width:100%;height:100%;max-width:none;
+  object-fit:cover;object-position:center 45%;animation:lh-zoom 28s ease-in-out infinite alternate}
+.lintas-home-content .hero-shade{position:absolute;inset:0;z-index:-2;background:
+  linear-gradient(96deg,rgba(4,22,42,.95) 0%,rgba(5,32,58,.84) 40%,rgba(5,32,58,.42) 72%,rgba(5,32,58,.3) 100%),
+  linear-gradient(0deg,rgba(4,22,42,.85),transparent 40%)}
+.lintas-home-content .hero-grid{position:absolute;inset:0;z-index:-1;opacity:.12;
+  background-image:linear-gradient(rgba(150,215,240,.4) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(150,215,240,.4) 1px,transparent 1px);
+  background-size:64px 64px;
+  -webkit-mask-image:linear-gradient(100deg,#000,transparent 70%);mask-image:linear-gradient(100deg,#000,transparent 70%)}
+.lintas-home-content .hero-inner{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(300px,.7fr);
+  gap:clamp(32px,6vw,96px);align-items:end;width:100%;max-width:1320px;margin:0 auto}
+.lintas-home-content .hero-agency{margin-bottom:20px;padding-left:14px;border-left:3px solid var(--gold);
+  font-size:14px;font-weight:500;color:#cfe6f3}
+.lintas-home-content .hero h1{font-size:clamp(38px,5.6vw,80px);font-weight:800;line-height:1.05;letter-spacing:-.035em;max-width:18ch}
+.lintas-home-content .lead{max-width:56ch;margin-top:24px;font-size:clamp(16px,1.35vw,19px);line-height:1.7;color:rgba(236,246,252,.9)}
+.lintas-home-content .hero-actions{display:flex;flex-wrap:wrap;align-items:center;gap:16px 28px;margin-top:34px}
+
+/* Indeks layanan: daftar bergaris, bukan kartu */
+.lintas-home-content .hero-index{border-top:1px solid rgba(255,255,255,.28)}
+.lintas-home-content .hero-link{display:flex;align-items:center;gap:16px;padding:20px 4px;
+  border-bottom:1px solid rgba(255,255,255,.2);transition:padding .25s,background .25s}
+.lintas-home-content .hero-link:hover{padding-left:14px;background:linear-gradient(90deg,rgba(255,199,71,.14),transparent)}
+.lintas-home-content .hero-link i{flex:0 0 auto;font-size:24px;color:var(--gold)}
+.lintas-home-content .hero-link strong{display:block;font-size:17px;font-weight:700}
+.lintas-home-content .hero-link small{display:block;margin-top:3px;font-size:14px;line-height:1.5;color:#bcd6e6}
+
+/* Satu momen animasi: konten hero muncul saat halaman dibuka */
+.lintas-home-content .hero-copy>*,.lintas-home-content .hero-index{animation:lh-rise .8s cubic-bezier(.2,.7,.2,1) both}
+.lintas-home-content .hero-copy>:nth-child(2){animation-delay:.08s}
+.lintas-home-content .hero-copy>:nth-child(3){animation-delay:.16s}
+.lintas-home-content .hero-copy>:nth-child(4){animation-delay:.24s}
+.lintas-home-content .hero-index{animation-delay:.34s}
+
+/* ---------- Viewer 2D / 3D ---------- */
+.lintas-home-content .viewer{padding:clamp(72px,9vw,128px) var(--pad);color:#fff;
+  background:radial-gradient(ellipse at 88% 15%,rgba(22,133,197,.28),transparent 52%),linear-gradient(160deg,#061a30,#0a2d4f)}
+.lintas-home-content .viewer-grid{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);
+  gap:clamp(36px,6vw,96px);align-items:center}
+.lintas-home-content .viewer .kicker{color:var(--cyan)}
+.lintas-home-content .viewer h2,.lintas-home-content .about h2,.lintas-home-content .features h2{font-size:clamp(28px,3.5vw,46px);font-weight:800;line-height:1.12;letter-spacing:-.03em}
+.lintas-home-content .viewer h2{margin:14px 0 18px}
+.lintas-home-content .sub{max-width:52ch;font-size:17px;line-height:1.75;color:#bdd4e4}
+.lintas-home-content .checks{display:grid;gap:14px;margin:28px 0 34px}
+.lintas-home-content .checks li{display:flex;gap:12px;max-width:52ch;font-size:16px;line-height:1.55;color:#dcebf5}
+.lintas-home-content .checks i{flex:0 0 auto;margin-top:1px;font-size:19px;color:var(--gold)}
+
+.lintas-home-content .vui{position:relative;overflow:hidden;border:1px solid rgba(160,210,235,.3);border-radius:22px;
+  background:#071f38;box-shadow:0 44px 100px rgba(0,0,0,.45)}
+.lintas-home-content .vui input{position:absolute;opacity:0;pointer-events:none}
+.lintas-home-content .vbar{display:flex;align-items:center;gap:12px;padding:12px 14px 12px 18px;
+  border-bottom:1px solid rgba(160,210,235,.18);font-size:13px;font-weight:600;color:#a9c8dc}
+.lintas-home-content .vdots{display:flex;gap:6px}
+.lintas-home-content .vdots i{width:9px;height:9px;border-radius:50%;background:#2d5a7e}
+.lintas-home-content .vswitch{display:flex;margin-left:auto;padding:3px;border-radius:10px;background:rgba(255,255,255,.08)}
+.lintas-home-content .vswitch label{padding:8px 16px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:700;
+  color:#b5d0e2;transition:background .2s,color .2s}
+.lintas-home-content #vm2d:checked~.vbar label[for=vm2d],.lintas-home-content #vm3d:checked~.vbar label[for=vm3d]{background:var(--gold);color:#102c47}
+.lintas-home-content #vm2d:focus-visible~.vbar label[for=vm2d],.lintas-home-content #vm3d:focus-visible~.vbar label[for=vm3d]{outline:3px solid var(--cyan);outline-offset:2px}
+
+.lintas-home-content .vstage{position:relative;aspect-ratio:16/10;background:radial-gradient(circle at 50% 42%,#0e3d65,#071f38 72%)}
+.lintas-home-content .vstage::before{content:"";position:absolute;inset:0;opacity:.35;
+  background-image:linear-gradient(rgba(120,190,225,.22) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(120,190,225,.22) 1px,transparent 1px);
+  background-size:32px 32px}
+.lintas-home-content .vs{position:absolute;inset:0;width:100%;height:100%;opacity:0;transform:scale(.97);
+  pointer-events:none;transition:opacity .45s ease,transform .45s ease}
+.lintas-home-content #vm2d:checked~.vstage .v2d,.lintas-home-content #vm3d:checked~.vstage .v3d{opacity:1;transform:none}
+.lintas-home-content .v3d{transform:scale(.97) translateY(6px)}
+
+.lintas-home-content .riv{fill:none;stroke:#1d78b5;stroke-width:15;stroke-linecap:round;opacity:.55}
+.lintas-home-content .rd{fill:none;stroke:#7fb1cf;stroke-width:3;stroke-linecap:round;stroke-dasharray:2 7}
+.lintas-home-content .pin circle:first-child{fill:var(--gold)}
+.lintas-home-content .pin .ring{fill:none;stroke:var(--gold);stroke-width:1.5;transform-box:fill-box;transform-origin:center;
+  animation:lh-ring 2.6s ease-out infinite}
+.lintas-home-content .pin:nth-of-type(2) .ring{animation-delay:.6s}.lintas-home-content .pin:nth-of-type(3) .ring{animation-delay:1.2s}.lintas-home-content .pin:nth-of-type(4) .ring{animation-delay:1.8s}
+.lintas-home-content .lbl{font-size:11px;font-weight:600;fill:#d5e9f5}
+.lintas-home-content .wat{fill:none;stroke:#2b7eb6;stroke-width:1.5;opacity:.6}
+.lintas-home-content .pyl{fill:none;stroke:#fff;stroke-width:4;stroke-linecap:round}
+.lintas-home-content .pier{fill:none;stroke:#7fb1cf;stroke-width:4}
+.lintas-home-content .cab{fill:none;stroke:var(--cyan);stroke-width:1.3;opacity:.85}
+.lintas-home-content .deck{fill:none;stroke:var(--gold);stroke-width:6;stroke-linecap:round}
+
+.lintas-home-content .vfoot{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:14px 18px;
+  border-top:1px solid rgba(160,210,235,.18)}
+.lintas-home-content .vfoot span{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:99px;
+  background:rgba(255,255,255,.08);font-size:13px;font-weight:600;color:#cfe3f0}
+.lintas-home-content .vfoot i{color:var(--cyan)}
+.lintas-home-content .vfoot small{flex-basis:100%;margin-top:4px;font-size:12.5px;line-height:1.5;color:#8fb0c6}
+
+/* ---------- Tentang ---------- */
+.lintas-home-content .about{padding:clamp(72px,9vw,120px) var(--pad);background:linear-gradient(135deg,#f6f9fc,#edf4f9)}
+.lintas-home-content .about-grid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);
+  gap:clamp(36px,6vw,96px);align-items:center}
+.lintas-home-content .about-img{position:relative;overflow:hidden;border-radius:6px 44px 6px 44px;box-shadow:0 30px 70px rgba(20,58,85,.18)}
+.lintas-home-content .about-img img{width:100%;height:clamp(300px,38vw,470px);object-fit:cover}
+.lintas-home-content .about-img figcaption{position:absolute;inset:auto 0 0 0;padding:64px 24px 20px;
+  background:linear-gradient(0deg,rgba(4,26,47,.88),transparent);font-size:15px;font-weight:700;color:#fff}
+.lintas-home-content .about .kicker{margin-bottom:14px}
+.lintas-home-content .about h2{margin-bottom:22px;color:var(--navy);max-width:20ch}
+.lintas-home-content .about p{max-width:58ch;font-size:17px;line-height:1.8;color:var(--mut)}
+.lintas-home-content .about p+p{margin-top:16px}
+.lintas-home-content .about strong{color:var(--navy)}
+
+/* ---------- Layanan ---------- */
+.lintas-home-content .features{padding:clamp(72px,9vw,120px) var(--pad);background:#fff}
+.lintas-home-content .features-head{max-width:640px;margin:0 0 44px}
+.lintas-home-content .features-head .kicker{margin-bottom:12px}
+.lintas-home-content .features h2{color:var(--navy)}
+.lintas-home-content .bento{display:grid;grid-template-columns:1.25fr .75fr;grid-template-rows:auto auto;gap:18px}
+.lintas-home-content .card{position:relative;display:flex;flex-direction:column;gap:28px;overflow:hidden;padding:28px;
+  border:1px solid var(--line);border-radius:14px;background:#f7fafc;transition:border-color .3s,background .3s}
+.lintas-home-content .card:hover{border-color:#8cc4df;background:#fff}
+.lintas-home-content .card-ic{display:grid;place-items:center;width:52px;height:52px;border-radius:12px;
+  color:var(--sky);background:#e6f4fa;font-size:24px}
+.lintas-home-content .card-body{margin-top:auto}
+.lintas-home-content .tag{margin-bottom:8px;font-size:14px;font-weight:700;color:#b07d0a}
+.lintas-home-content .card h3{font-size:clamp(21px,2vw,26px);font-weight:800;line-height:1.25;color:var(--navy)}
+.lintas-home-content .card p:not(.tag){margin-top:10px;max-width:46ch;font-size:16px;line-height:1.65;color:var(--mut)}
+.lintas-home-content .go{display:flex;align-items:center;justify-content:space-between;margin-top:22px;padding-top:16px;
+  border-top:1px solid var(--line);font-size:15px;font-weight:700;color:var(--navy)}
+.lintas-home-content .go i{color:#c98f0a;transition:transform .25s}
+.lintas-home-content .card:hover .go i{transform:translate(3px,-3px)}
+
+.lintas-home-content .card-main{grid-row:span 2;min-height:420px;border:0;border-radius:6px 40px 6px 40px;color:#fff;
+  background:radial-gradient(ellipse at 85% 10%,rgba(60,200,232,.25),transparent 55%),linear-gradient(150deg,#0b3560,#061a30)}
+.lintas-home-content .card-main:hover{background:radial-gradient(ellipse at 85% 10%,rgba(60,200,232,.35),transparent 55%),linear-gradient(150deg,#0d3d6c,#061a30)}
+.lintas-home-content .card-main::after{content:"2D + 3D";position:absolute;top:22px;right:28px;font-size:clamp(54px,8vw,110px);
+  font-weight:900;letter-spacing:-.04em;color:rgba(255,255,255,.06);pointer-events:none}
+.lintas-home-content .card-main .card-ic{color:var(--gold);background:rgba(255,199,71,.14)}
+.lintas-home-content .card-main .tag{color:var(--gold)}
+.lintas-home-content .card-main h3{color:#fff;font-size:clamp(28px,3.2vw,42px)}
+.lintas-home-content .card-main p:not(.tag){color:#c3dae9}
+.lintas-home-content .card-main .go{color:#fff;border-color:rgba(255,255,255,.2)}
+.lintas-home-content .card-main .go i{color:var(--gold)}
+
+.lintas-home-content .note{display:flex;align-items:center;gap:10px;margin-top:28px;font-size:15px;color:var(--mut)}
+.lintas-home-content .note i{font-size:18px;color:#c98f0a}
+
+/* ---------- Footer ---------- */
+.lintas-home-content .footer{color:#dfeaf3;background:var(--deep);border-top:4px solid var(--gold)}
+.lintas-home-content .footer-main{padding:0 var(--pad)}
+.lintas-home-content .footer-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:36px 56px;margin:0 auto;padding:60px 0}
+.lintas-home-content .footer-id{display:flex;align-items:center;gap:26px;flex:1 1 460px;min-width:0}
+.lintas-home-content .footer-logos{display:flex;align-items:center;gap:16px;flex-shrink:0;padding-right:26px;border-right:1px solid rgba(180,211,232,.25)}
+.lintas-home-content .footer-logos img{width:auto;height:72px;max-width:84px;object-fit:contain}
+.lintas-home-content .footer-label{margin-bottom:6px;font-size:14px;font-weight:700;color:#55cce9}
+.lintas-home-content .footer-agency h2{max-width:34ch;font-size:19px;font-weight:800;line-height:1.45;color:#fff}
+.lintas-home-content .footer-agency p:last-child{margin-top:6px;font-size:15px;color:#b2c7d8}
+.lintas-home-content .footer-contact{display:flex;align-items:center;gap:26px}
+.lintas-home-content .footer-contact h3{font-size:20px;font-weight:800;color:#fff}
+.lintas-home-content .social{display:flex;gap:10px}
+.lintas-home-content .social a{display:grid;place-items:center;width:48px;height:48px;border-radius:12px;font-size:19px;
+  color:#c7dbea;border:1px solid rgba(151,194,222,.32);background:rgba(35,87,123,.35);
+  transition:background .25s,color .25s,border-color .25s}
+.lintas-home-content .social a:hover{color:#102b43;background:var(--gold);border-color:var(--gold)}
+.lintas-home-content .footer-bottom{padding:18px var(--pad);border-top:1px solid rgba(151,194,222,.14);background:#041326;
+  font-size:13px;line-height:1.6;color:#a9bfd0}
+
+/* ---------- Animasi ---------- */
+@keyframes lh-zoom{from{transform:scale(1)}to{transform:scale(1.06)}}
+@keyframes lh-rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+@keyframes lh-ring{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(4.2)}}
+
+/* ---------- Tablet ---------- */
+@media (max-width:1000px){
+  .lintas-home-content .hero{min-height:auto;padding:136px var(--pad) 72px}
+  .lintas-home-content .hero-inner{grid-template-columns:1fr;gap:48px}
+  .lintas-home-content .hero h1{max-width:20ch}
+  .lintas-home-content .viewer-grid,.lintas-home-content .about-grid{grid-template-columns:1fr}
+  .lintas-home-content .about-img{max-width:640px}
+  .lintas-home-content .bento{grid-template-columns:1fr 1fr}
+  .lintas-home-content .card-main{grid-column:1/-1;grid-row:auto;min-height:340px}
+  .lintas-home-content .footer-contact{width:100%;justify-content:space-between}
+}
+
+/* ---------- Ponsel ---------- */
+@media (max-width:600px){
+  .lintas-home-content .hero{padding:124px 20px 60px}
+  .lintas-home-content .hero-bg{object-position:60% center}
+  .lintas-home-content .hero-shade{background:linear-gradient(90deg,rgba(4,22,42,.9),rgba(4,22,42,.6)),linear-gradient(0deg,rgba(4,22,42,.9),transparent 70%)}
+  .lintas-home-content .hero-actions{flex-direction:column;align-items:stretch;gap:20px}
+  .lintas-home-content .btn-gold{justify-content:space-between}
+  .lintas-home-content .btn-ghost{align-self:flex-start}
+  .lintas-home-content .bento{grid-template-columns:1fr}
+  .lintas-home-content .card{padding:22px}
+  .lintas-home-content .card-main{min-height:320px}
+  .lintas-home-content .vbar{flex-wrap:wrap}
+  .lintas-home-content .vtitle{flex:1 1 100%;order:3}
+  .lintas-home-content .vswitch{margin-left:0;order:2;width:100%}
+  .lintas-home-content .vswitch label{flex:1;text-align:center}
+  .lintas-home-content .vstage{aspect-ratio:4/3}
+  .lintas-home-content .footer-top{padding:44px 0}
+  .lintas-home-content .footer-id{flex-direction:column;align-items:flex-start;gap:18px}
+  .lintas-home-content .footer-logos{padding:0 0 18px;border:0;border-bottom:1px solid rgba(180,211,232,.25);width:100%}
+  .lintas-home-content .footer-contact{flex-direction:column;align-items:flex-start;gap:16px}
+}
+
+/* ---------- Gerak dikurangi ---------- */
+@media (prefers-reduced-motion:reduce){
+  .lintas-home-content *,.lintas-home-content *::before,.lintas-home-content *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;
+    transition-duration:.01ms!important}
+}
+
+/* ---------- Viewer Cesium sungguhan (HomeViewer.tsx) ---------- */
+.lintas-home-content .vlive{position:absolute;inset:0;opacity:0;transition:opacity .6s ease}
+.lintas-home-content .vstage.is-live .vlive{opacity:1}
+.lintas-home-content .vstage.is-live .vs,.lintas-home-content .vstage.is-live::before{display:none}
+.lintas-home-content .vlive .cesium-viewer,.lintas-home-content .vlive .cesium-viewer-cesiumWidgetContainer,.lintas-home-content .vlive .cesium-widget,.lintas-home-content .vlive canvas{width:100%;height:100%}
+.lintas-home-content .vlive .cesium-widget-credits{font-size:10px}
+.lintas-home-content .vguard{position:absolute;inset:0;z-index:3;display:grid;place-items:end center;padding:16px;border:0;cursor:pointer;
+  background:linear-gradient(0deg,rgba(4,22,42,.55),transparent 45%);font:600 14px/1.2 "Roboto",system-ui,sans-serif;color:#fff}
+.lintas-home-content .vguard[hidden]{display:none}
+.lintas-home-content .vguard span{padding:9px 16px;border-radius:99px;background:rgba(6,26,48,.85);border:1px solid rgba(160,210,235,.35)}
+.lintas-home-content .vguard:hover span{border-color:var(--gold)}
+.lintas-home-content .vstart{position:absolute;z-index:3;left:50%;top:50%;transform:translate(-50%,-50%);min-height:48px;padding:0 22px;
+  border:0;border-radius:10px;background:var(--gold);color:#102c47;font:700 15px/1 "Roboto",system-ui,sans-serif;cursor:pointer}
+.lintas-home-content .vstage.is-loading::after{content:"Memuat peta…";position:absolute;z-index:3;left:50%;bottom:16px;transform:translateX(-50%);
+  padding:8px 14px;border-radius:99px;background:rgba(6,26,48,.85);font-size:13px;font-weight:600;color:#cfe3f0}
+
+/* ---------- Upgrade Layout Modern (Digital Twin) ---------- */
+.lintas-home-content .hero-agency {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.lintas-home-content .pulse-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #22c55e;
+  box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.22);
+}
+.lintas-home-content .btn-glass {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(8px);
+}
+.lintas-home-content .btn-glass:hover {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: var(--gold);
+  transform: translateY(-2px);
+}
+
+/* Command Card Kanan di Hero */
+.lintas-home-content .hero-inner {
+  grid-template-columns: minmax(0, 1.15fr) minmax(340px, 0.85fr);
+  align-items: center;
+}
+.lintas-home-content .hero-command {
+  padding: 22px;
+  border-radius: 20px;
+  background: rgba(6, 26, 48, 0.78);
+  border: 1px solid rgba(160, 210, 235, 0.24);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 32px 70px rgba(0, 0, 0, 0.4);
+}
+.lintas-home-content .cmd-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  font-size: 12px;
+}
+.lintas-home-content .cmd-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 700;
+  color: #e2eff8;
+}
+.lintas-home-content .cmd-title i {
+  color: var(--cyan);
+}
+.lintas-home-content .cmd-epsg {
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.08);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  color: #9ec3dc;
+}
+.lintas-home-content .cmd-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.lintas-home-content .cmd-stat {
+  padding: 12px 10px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  text-align: center;
+}
+.lintas-home-content .cmd-stat strong {
+  display: block;
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--gold);
+  line-height: 1.15;
+}
+.lintas-home-content .cmd-stat span {
+  display: block;
+  margin-top: 3px;
+  font-size: 11px;
+  color: #b5d0e2;
+}
+
+.lintas-home-content .hero-command .hero-index {
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+.lintas-home-content .hero-command .hero-link {
+  padding: 14px 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+.lintas-home-content .hero-command .hero-link:last-child {
+  border-bottom: 0;
+}
+.lintas-home-content .hero-link-text {
+  flex: 1;
+}
+.lintas-home-content .hero-badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 2px 7px;
+  font-style: normal;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  border-radius: 999px;
+  background: rgba(255, 199, 71, 0.16);
+  color: var(--gold);
+  vertical-align: middle;
+}
+.lintas-home-content .hero-link i.hero-arrow {
+  font-size: 14px;
+  color: #bcd6e6;
+  opacity: 0.6;
+  transition: transform 0.2s ease, opacity 0.2s ease, color 0.2s ease;
+}
+.lintas-home-content .hero-link:hover i.hero-arrow {
+  transform: translateX(3px);
+  color: var(--gold);
+  opacity: 1;
+}
+
+/* Viewer Full-Width Showcase */
+.lintas-home-content .viewer-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 20px;
+  margin-bottom: 28px;
+}
+.lintas-home-content .viewer-header h2 {
+  margin: 10px 0 0;
+}
+.lintas-home-content .viewer-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.lintas-home-content .viewer-pills span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(160, 210, 235, 0.2);
+  font-size: 13px;
+  color: #dcebf5;
+}
+.lintas-home-content .viewer-pills i {
+  color: var(--gold);
+}
+.lintas-home-content .vbar-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+}
+.lintas-home-content .vexpand {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 12px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.08);
+  font-size: 12px;
+  font-weight: 700;
+  color: #dcebf5;
+  transition: background 0.2s, color 0.2s;
+}
+.lintas-home-content .vexpand:hover {
+  background: var(--gold);
+  color: #102c47;
+}
+.lintas-home-content .vstage {
+  aspect-ratio: 16 / 8.2;
+}
+.lintas-home-content .vstage.is-live .vstage-hud {
+  display: none;
+}
+.lintas-home-content .vstage-hud {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  right: 14px;
+  display: flex;
+  justify-content: space-between;
+  z-index: 2;
+  pointer-events: none;
+}
+.lintas-home-content .hud-coord,
+.lintas-home-content .hud-chip {
+  font-size: 11px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  padding: 5px 10px;
+  border-radius: 6px;
+  background: rgba(6, 26, 48, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: rgba(255, 255, 255, 0.88);
+}
+
+/* Pipeline Steps di Seksi Tentang */
+.lintas-home-content .pipeline-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 28px;
+}
+.lintas-home-content .p-step {
+  padding: 16px;
+  border-radius: 14px;
+  background: #ffffff;
+  border: 1px solid var(--line);
+  box-shadow: 0 8px 24px rgba(15, 39, 68, 0.04);
+}
+.lintas-home-content .p-num {
+  display: inline-block;
+  margin-bottom: 8px;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--blue);
+  letter-spacing: 0.5px;
+}
+.lintas-home-content .p-step strong {
+  display: block;
+  font-size: 14px;
+  color: var(--navy);
+}
+.lintas-home-content .p-step small {
+  display: block;
+  margin-top: 4px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--mut);
+}
+
+@media (max-width: 1000px) {
+  .lintas-home-content .hero-inner {
+    grid-template-columns: 1fr;
+  }
+  .lintas-home-content .vstage {
+    aspect-ratio: 16 / 10;
+  }
+}
+@media (max-width: 768px) {
+  .lintas-home-content .pipeline-steps {
+    grid-template-columns: 1fr;
+  }
+  .lintas-home-content .vexpand span {
+    display: none;
+  }
+}
+.bridge-showcase {
+  padding: clamp(72px, 9vw, 120px) clamp(20px, 6vw, 96px);
+  background: #ffffff;
+  color: #19344d;
+}
+.showcase-grid {
+  max-width: 1240px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: clamp(32px, 5vw, 72px);
+  align-items: center;
+}
+.carousel-frame {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  border-radius: 20px;
+  overflow: hidden;
+  background: #061a30;
+  box-shadow: 0 28px 64px rgba(9, 37, 66, 0.16);
+}
+.carousel-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s ease;
+}
+.carousel-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 20px;
+  background: linear-gradient(180deg, rgba(6, 26, 48, 0.35) 0%, transparent 45%, rgba(6, 26, 48, 0.9) 100%);
+  color: #fff;
+}
+.carousel-counter {
+  align-self: flex-start;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(6, 26, 48, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  font-size: 12px;
+  font-weight: 700;
+}
+.carousel-badge {
+  display: inline-block;
+  margin-bottom: 6px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(255, 199, 71, 0.2);
+  color: #ffc747;
+  font-size: 11px;
+  font-weight: 700;
+}
+.carousel-caption h3 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 800;
+}
+.carousel-caption p {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: #cde1ef;
+}
+.carousel-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 40px;
+  height: 40px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 50%;
+  background: rgba(6, 26, 48, 0.7);
+  color: #fff;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+.carousel-btn.prev { left: 14px; }
+.carousel-btn.next { right: 14px; }
+.carousel-btn:hover { background: #ffc747; color: #092542; border-color: #ffc747; }
+
+.showcase-info .kicker { font-size: 14px; font-weight: 700; color: #1266a3; margin-bottom: 10px; }
+.showcase-info h2 { font-size: clamp(28px, 3.2vw, 40px); font-weight: 800; line-height: 1.15; color: #092542; margin: 0 0 14px; }
+.showcase-info .sub { font-size: 16px; line-height: 1.7; color: #556f84; margin: 0 0 22px; }
+.bridge-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 28px;
+}
+.bridge-chip {
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid #dce7ef;
+  background: #f6f9fc;
+  color: #19344d;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.bridge-chip.is-active,
+.bridge-chip:hover {
+  background: #092542;
+  color: #ffc747;
+  border-color: #092542;
+}
+
+@media (max-width: 960px) {
+  .showcase-grid { grid-template-columns: 1fr; }
+}
+/* ---------- Advanced Showcase: Analytics + Search + Carousel 13 Jembatan ---------- */
+.lintas-home-content .adv-showcase {
+  padding: clamp(68px, 8vw, 110px) var(--pad);
+  background: #ffffff;
+}
+.lintas-home-content .adv-topbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(280px, 0.8fr);
+  gap: 24px;
+  align-items: end;
+  padding-bottom: 32px;
+  margin-bottom: 36px;
+  border-bottom: 1px solid var(--line);
+}
+.lintas-home-content .adv-analytics-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.lintas-home-content .adv-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  font-size: 13px;
+  color: var(--mut);
+}
+.lintas-home-content .legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.lintas-home-content .legend-item strong { color: var(--navy); }
+.lintas-home-content .dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  display: inline-block;
+}
+.lintas-home-content .cond-bar {
+  display: flex;
+  height: 10px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: #e2e8f0;
+  gap: 2px;
+}
+.lintas-home-content .cond-good { background: #16a34a; }
+.lintas-home-content .cond-warn { background: #eab308; }
+.lintas-home-content .cond-crit { background: #dc2626; }
+
+.lintas-home-content .adv-search-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.lintas-home-content .adv-search-box > i {
+  position: absolute;
+  left: 14px;
+  color: var(--mut);
+  font-size: 15px;
+}
+.lintas-home-content .adv-search-box input {
+  width: 100%;
+  height: 46px;
+  padding: 0 38px 0 40px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: #f8fafc;
+  font-size: 14px;
+  color: var(--navy);
+}
+.lintas-home-content .adv-search-box input:focus {
+  outline: 2px solid var(--blue);
+  background: #fff;
+}
+.lintas-home-content .search-clear {
+  position: absolute;
+  right: 10px;
+  border: 0;
+  background: transparent;
+  color: var(--mut);
+  cursor: pointer;
+}
+
+.lintas-home-content .showcase-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: clamp(28px, 5vw, 64px);
+  align-items: center;
+}
+.lintas-home-content .carousel-frame {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  border-radius: 20px;
+  overflow: hidden;
+  background: var(--deep);
+  box-shadow: 0 28px 64px rgba(9, 37, 66, 0.16);
+}
+.lintas-home-content .carousel-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.lintas-home-content .carousel-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 20px;
+  background: linear-gradient(180deg, rgba(6, 26, 48, 0.45) 0%, transparent 45%, rgba(6, 26, 48, 0.92) 100%);
+  color: #fff;
+}
+.lintas-home-content .carousel-top-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.lintas-home-content .carousel-counter,
+.lintas-home-content .carousel-model-tag {
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(6, 26, 48, 0.74);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  font-size: 12px;
+  font-weight: 700;
+}
+.lintas-home-content .carousel-model-tag i { color: var(--gold); margin-right: 4px; }
+.lintas-home-content .status-pill {
+  display: inline-block;
+  margin-bottom: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+}
+.lintas-home-content .status-baik { background: rgba(22, 163, 74, 0.25); color: #86efac; }
+.lintas-home-content .status-sedang { background: rgba(234, 179, 8, 0.25); color: #fde047; }
+.lintas-home-content .status-kritis { background: rgba(220, 38, 38, 0.3); color: #fca5a5; }
+.lintas-home-content .carousel-caption h3 { margin: 0; font-size: 24px; font-weight: 800; }
+.lintas-home-content .carousel-caption p { margin: 4px 0 0; font-size: 13px; color: #cde1ef; }
+
+.lintas-home-content .carousel-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 40px;
+  height: 40px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 50%;
+  background: rgba(6, 26, 48, 0.72);
+  color: #fff;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+.lintas-home-content .carousel-btn.prev { left: 14px; }
+.lintas-home-content .carousel-btn.next { right: 14px; }
+.lintas-home-content .carousel-btn:hover { background: var(--gold); color: var(--navy); border-color: var(--gold); }
+
+.lintas-home-content .showcase-info h2 {
+  margin: 10px 0 18px;
+  font-size: clamp(26px, 3vw, 36px);
+  font-weight: 800;
+  color: var(--navy);
+}
+.lintas-home-content .spec-card {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  padding: 14px;
+  border-radius: 14px;
+  background: #f6f9fc;
+  border: 1px solid var(--line);
+  margin-bottom: 18px;
+}
+.lintas-home-content .spec-item span { display: block; font-size: 11px; color: var(--mut); }
+.lintas-home-content .spec-item strong { display: block; font-size: 13px; color: var(--navy); margin-top: 2px; }
+
+.lintas-home-content .river-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.lintas-home-content .river-tab {
+  padding: 5px 11px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--mut);
+  cursor: pointer;
+}
+.lintas-home-content .river-tab.is-active {
+  background: var(--blue);
+  color: #fff;
+  border-color: var(--blue);
+}
+.lintas-home-content .bridge-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-bottom: 24px;
+}
+.lintas-home-content .bridge-chip {
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: #f8fafc;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
+}
+.lintas-home-content .bridge-chip.is-active,
+.lintas-home-content .bridge-chip:hover {
+  background: var(--navy);
+  color: var(--gold);
+  border-color: var(--navy);
+}
+.lintas-home-content .showcase-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.lintas-home-content .btn-outline-dark {
+  border: 1px solid var(--line);
+  color: var(--navy);
+  background: #fff;
+}
+.lintas-home-content .btn-outline-dark:hover {
+  border-color: var(--navy);
+  background: #f6f9fc;
+}
+
+@media (max-width: 960px) {
+  .lintas-home-content .adv-topbar,
+  .lintas-home-content .showcase-grid {
+    grid-template-columns: 1fr;
+  }
+}
+/* ---------- Redesain Seksi Tentang LINTAS (.about-modern) ---------- */
+.lintas-home-content .about.about-modern {
+  background: radial-gradient(ellipse at 15% 20%, rgba(22, 133, 197, 0.2), transparent 55%),
+              linear-gradient(170deg, #071e36 0%, #092542 100%);
+  color: #e2eff8;
+}
+.lintas-home-content .about-modern .kicker {
+  color: var(--cyan);
+}
+.lintas-home-content .about-modern h2 {
+  color: #ffffff;
+}
+.lintas-home-content .about-modern .about-desc {
+  color: #bdd4e4;
+}
+.lintas-home-content .about-modern .about-desc strong {
+  color: var(--gold);
+}
+.lintas-home-content .about-modern .about-img {
+  border-radius: 22px;
+  border: 1px solid rgba(160, 210, 235, 0.22);
+  box-shadow: 0 32px 72px rgba(0, 0, 0, 0.45);
+}
+.lintas-home-content .about-badge-float {
+  position: absolute;
+  top: 18px;
+  left: 18px;
+  right: 18px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: rgba(6, 26, 48, 0.82);
+  border: 1px solid rgba(255, 199, 71, 0.3);
+  backdrop-filter: blur(12px);
+}
+.lintas-home-content .about-badge-float i {
+  font-size: 22px;
+  color: var(--gold);
+}
+.lintas-home-content .about-badge-float strong {
+  display: block;
+  font-size: 13px;
+  color: #ffffff;
+}
+.lintas-home-content .about-badge-float small {
+  display: block;
+  font-size: 11.5px;
+  color: #b5d0e2;
+}
+
+.lintas-home-content .pipeline-cards {
+  display: grid;
+  gap: 12px;
+  margin-top: 28px;
+}
+.lintas-home-content .pipe-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 16px 18px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(160, 210, 235, 0.16);
+  transition: transform 0.22s ease, border-color 0.22s ease, background 0.22s ease;
+}
+.lintas-home-content .pipe-card:hover {
+  transform: translateX(4px);
+  background: rgba(255, 255, 255, 0.09);
+  border-color: rgba(255, 199, 71, 0.45);
+}
+.lintas-home-content .pipe-icon {
+  flex: 0 0 auto;
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 199, 71, 0.14);
+  color: var(--gold);
+  font-size: 19px;
+}
+.lintas-home-content .pipe-tag {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  color: var(--cyan);
+  margin-bottom: 2px;
+}
+.lintas-home-content .pipe-card strong {
+  display: block;
+  font-size: 15px;
+  color: #ffffff;
+}
+.lintas-home-content .pipe-card small {
+  display: block;
+  margin-top: 3px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #b5d0e2;
+}
