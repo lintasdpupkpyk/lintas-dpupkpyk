@@ -1,23 +1,11 @@
 
-export const CESIUM_ACCOUNTS = {
-  account: {
-    label: "Cesium Account",
-    token: process.env.NEXT_PUBLIC_CESIUM_ION_TOKEN ?? "",
-  },
-} as const;
+export const CESIUM_ION_TOKEN =
+  process.env.NEXT_PUBLIC_CESIUM_ION_TOKEN ?? "";
 
-export type CesiumAccount = keyof typeof CESIUM_ACCOUNTS;
-
-export function getCesiumToken(
-  account: CesiumAccount = "accountA"
-): string {
-  const token = CESIUM_ACCOUNTS[account].token;
-
-  if (!token) {
-    throw new Error(
-      `Cesium token untuk ${account} belum dikonfigurasi`
-    );
+export function getCesiumToken(): string {
+  if (!CESIUM_ION_TOKEN) {
+    throw new Error("Cesium ion token belum dikonfigurasi");
   }
 
-  return token;
+  return CESIUM_ION_TOKEN;
 }
