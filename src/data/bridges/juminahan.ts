@@ -7,28 +7,28 @@ export const juminahan: BridgeData = {
   name: "Jembatan Juminahan",
 
   identity: {
-    roadNumber: "N_2051",
-    roadName: "Jalan Kol. Sugiyono",
-    village: "Keparakan",
-    district: "Mergangsan",
+    roadNumber: "N_1020",
+    roadName: "Jalan Juminahan",
+    village: "Suryatmajan",
+    district: "Danurejan",
     city: "Kota Yogyakarta",
 
     // Titik tengah bounding envelope CityGML
-    latitude: -7.815547222222222,
-    longitude: 110.37466111111111,
+    latitude: -7.796741666666667,
+    longitude: 110.3701111111111,
 
-    latitudeText: `7°48'55.97" LS`,
-    longitudeText: `110°22'28.78" BT`,
+    latitudeText: `7° 47' 48.27" LS`,
+    longitudeText: `110° 22' 12.40" BT`,
 
-    yearBuilt: 1981,
+    yearBuilt: 1989,
     operationalStatus: "Beroperasi",
     riverValue: 1,
     riverCondition: "Baik",
   },
 
   dimensions: {
-    length: 29,
-    width: 15.3,
+    length: 41,
+    width: 9.4,
     spans: 1,
   },
 
@@ -63,9 +63,9 @@ export const juminahan: BridgeData = {
     condition: "Rusak Sedang",
     stability: "Mantap",
     handlingPlan: "Memerlukan Perbaikan Berkala",
-    construction: "Rangka Baja",
-    damage: ["Struktur Baja Mulai Terjadi Korosi"],
-    recommendations: ["Pengecatan Ulang Struktur Baja"],
+    construction: "Struktur Baja Komposit",
+    damage: ["Terjadi Korosi Beberapa Bagian Gelagar Baja"],
+    recommendations: ["Melakukan Pengecatan Gelagar Baja Dengan Cat Anti Karat"],
   },
 
   components: {
@@ -82,7 +82,7 @@ export const juminahan: BridgeData = {
       },
       {
         name: "Perlengkapan (Sandaran, Railing, Pipa Cucuran)",
-        type: "Beton dan Pas. Bata",
+        type: "Pipa Baja",
         value: 1,
       },
     ],
@@ -91,7 +91,7 @@ export const juminahan: BridgeData = {
       {
         name: "Abutmen/Pilar",
         type: "Beton Bertulang",
-        value: 2,
+        value: 1,
       },
       {
         name: "Pondasi",
@@ -115,33 +115,33 @@ export const juminahan: BridgeData = {
 
   photos: [
     {
-    title: "Foto Jembatan Tungkak 1",
+    title: "Foto Jembatan Juminahan 1",
     url: r2Asset("landscape/tungkak 1.JPG"),
   },
     {
-    title: "Foto Jembatan Tungkak 2",
+    title: "Foto Jembatan Juminahan 2",
     url: r2Asset("landscape/tungkak 2.jpeg"),
   },
     {
-    title: "Foto Jembatan Tungkak 3",
+    title: "Foto Jembatan Juminahan 3",
     url: r2Asset("landscape/tungkak 3.jpeg"),
   },
     {
-    title: "Foto Jembatan Tungkak 4",
+    title: "Foto Jembatan Juminahan 4",
     url: r2Asset("landscape/tungkak 4.jpeg"),
   },
   ],
 
   documents: [
     {
-      title: "Dokumen Teknis Jembatan Tungkak",
+      title: "Dokumen Teknis Jembatan Juminahan",
       type: "pdf",
-      url: r2Asset("Jembatan Tungkak.pdf", "data"),
+      url: r2Asset("Jembatan Juminahan.pdf", "data"),
     },
     {
-      title: "Data DWG Jembatan Tungkak",
+      title: "Data DWG Jembatan Juminahan",
       type: "zip",
-      url: r2Asset("jembatan_tungkak.zip", "data"),
+      url: r2Asset("jembatan_juminahan.zip", "data"),
     },
   ],
 };
