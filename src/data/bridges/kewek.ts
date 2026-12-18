@@ -107,7 +107,7 @@ export const kewek: BridgeData = {
   },
 
   model: {
-    terrainAssetId: 6247607,
+    terrainAssetId: 4209368,
     imageryAssetId: 4192817,
     mainAssetId: 4203746,
     additionalAssetIds: [
