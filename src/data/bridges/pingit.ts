@@ -14,11 +14,11 @@ export const pingit: BridgeData = {
     city: "Kota Yogyakarta",
 
     // Titik tengah bounding envelope CityGML
-    latitude: -7.815547222222222,
-    longitude: 110.37466111111111,
+    latitude: -7.782694444444444,
+    longitude: 110.35716666666666,
 
-    latitudeText: `7°48'55.97" LS`,
-    longitudeText: `110°22'28.78" BT`,
+    latitudeText: `7° 46' 57.70 LS`,
+    longitudeText: `110° 21' 25.80 BT`,
 
     yearBuilt: 1981,
     operationalStatus: "Beroperasi",
