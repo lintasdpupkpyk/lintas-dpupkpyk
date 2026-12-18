@@ -1,13 +1,8 @@
 
 export const CESIUM_ACCOUNTS = {
-  accountA: {
-    label: "Cesium Account A",
-    token: process.env.NEXT_PUBLIC_CESIUM_ION_TOKEN_A ?? "",
-  },
-
-  accountB: {
-    label: "Cesium Account B",
-    token: process.env.NEXT_PUBLIC_CESIUM_ION_TOKEN_B ?? "",
+  account: {
+    label: "Cesium Account",
+    token: process.env.NEXT_PUBLIC_CESIUM_ION_TOKEN ?? "",
   },
 } as const;
 
