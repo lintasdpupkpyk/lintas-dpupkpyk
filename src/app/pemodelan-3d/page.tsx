@@ -5,28 +5,30 @@ import { bridges } from "@/data/bridges";
 import type { BridgeData } from "@/data/bridges/types";
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import type * as Cesium from "cesium";
+
 type ConditionFilter = "all" | "good" | "damaged" | "critical";
 
 function getLatestCondition(bridge: BridgeData) {
-  return [...bridge.history]
-    .filter((item) => item.value !== null)
-    .sort((a, b) => b.year - a.year)[0] ?? null;
+  return (
+    [...bridge.history]
+      .filter((item) => item.value !== null)
+      .sort((a, b) => b.year - a.year)[0] ?? null
+  );
 }
 
-function getConditionColor(value: number | null) {
-  if (value === null) return "#8995a5";
-
-  const colors: Record<number, string> = {
-    0: "#169b70",
-    1: "#d6a12d",
-    2: "#e18a32",
-    3: "#d65c50",
-    4: "#a93838",
-    5: "#63243c",
+function getConditionMeta(value: number | null) {
+  if (value === null) {
+    return { label: "Belum tersedia", bg: "rgba(148,163,184,0.2)", color: "#e2e8f0", border: "rgba(148,163,184,0.4)", dot: "#94a3b8" };
+  }
+  const map: Record<number, { label: string; bg: string; color: string; border: string; dot: string }> = {
+    0: { label: "Kondisi Baik", bg: "rgba(16,185,129,0.22)", color: "#a7f3d0", border: "rgba(52,211,153,0.48)", dot: "#34d399" },
+    1: { label: "Rusak Ringan", bg: "rgba(234,179,8,0.22)", color: "#fef08a", border: "rgba(250,204,21,0.48)", dot: "#facc15" },
+    2: { label: "Rusak Sedang", bg: "rgba(56,189,248,0.22)", color: "#bae6fd", border: "rgba(56,189,248,0.48)", dot: "#38bdf8" },
+    3: { label: "Rusak Berat", bg: "rgba(249,115,22,0.24)", color: "#fed7aa", border: "rgba(251,146,60,0.5)", dot: "#fb923c" },
+    4: { label: "Kritis", bg: "rgba(239,68,68,0.28)", color: "#fecaca", border: "rgba(248,113,113,0.55)", dot: "#f87171" },
+    5: { label: "Runtuh", bg: "rgba(190,18,60,0.32)", color: "#fecdd3", border: "rgba(251,113,133,0.55)", dot: "#fb7185" },
   };
-
-  return colors[value] ?? "#8995a5";
+  return map[value] ?? { label: "Tidak diketahui", bg: "rgba(148,163,184,0.2)", color: "#e2e8f0", border: "rgba(148,163,184,0.4)", dot: "#94a3b8" };
 }
 
 function getConditionGroup(value: number | null): ConditionFilter {
@@ -36,38 +38,14 @@ function getConditionGroup(value: number | null): ConditionFilter {
   return "critical";
 }
 
-function getConditionDescription(value: number | null) {
-  if (value === null) return "Data belum tersedia";
-
-  const descriptions: Record<number, string> = {
-    0: "Kondisi Baik",
-    1: "Rusak Ringan",
-    2: "Rusak Sedang",
-    3: "Rusak Berat",
-    4: "Kritis",
-    5: "Runtuh",
-  };
-
-  return descriptions[value] ?? "Tidak diketahui";
-}
-
 function getLocation(bridge: BridgeData) {
-  return [
-    bridge.identity.village,
-    bridge.identity.district,
-  ]
-    .filter(Boolean)
-    .join(", ");
+  return [bridge.identity.village, bridge.identity.district].filter(Boolean).join(", ");
 }
 
-function BridgeCard({
-  bridge,
-}: {
-  bridge: BridgeData;
-}) {
+function BridgeCard({ bridge }: { bridge: BridgeData }) {
   const router = useRouter();
   const latest = getLatestCondition(bridge);
-  const conditionValue = latest?.value ?? null;
+  const meta = getConditionMeta(latest?.value ?? null);
   const photo = bridge.photos[0];
 
   return (
@@ -85,14 +63,10 @@ function BridgeCard({
     >
       <div className="bridge-card-image">
         {photo?.url ? (
-          <img
-            src={photo.url}
-            alt={photo.title || bridge.name}
-            loading="lazy"
-          />
+          <img src={photo.url} alt={photo.title || bridge.name} loading="lazy" />
         ) : (
           <div className="bridge-image-placeholder">
-            <span>▤</span>
+            <i className="bi bi-image" aria-hidden="true" />
             <small>Dokumentasi belum tersedia</small>
           </div>
         )}
@@ -100,33 +74,29 @@ function BridgeCard({
         <div className="bridge-image-overlay" />
 
         <span className="bridge-image-category">
-          INFRASTRUCTURE
+          <i className="bi bi-box" aria-hidden="true" />
+          BIM • 3D
         </span>
 
         <span
           className="bridge-condition-badge"
           style={{
-            color: getConditionColor(conditionValue),
-            backgroundColor: "#ffffffed",
+            backgroundColor: meta.bg,
+            color: meta.color,
+            borderColor: meta.border,
           }}
         >
-          <i
-            style={{
-              backgroundColor: getConditionColor(conditionValue),
-            }}
-          />
-          {getConditionDescription(conditionValue)}
+          <i style={{ backgroundColor: meta.dot }} />
+          {meta.label}
         </span>
       </div>
 
       <div className="bridge-card-content">
-
-
         <h3>{bridge.name}</h3>
 
         <div className="bridge-location">
-          <span>⌖</span>
-          {getLocation(bridge) || "Lokasi belum tersedia"}
+          <i className="bi bi-geo-alt-fill" aria-hidden="true" />
+          <span>{getLocation(bridge) || "Lokasi belum tersedia"}</span>
         </div>
 
         <div className="bridge-card-divider" />
@@ -136,16 +106,10 @@ function BridgeCard({
             <span>Tahun dibangun</span>
             <strong>{bridge.identity.yearBuilt ?? "—"}</strong>
           </div>
-
           <div>
             <span>Panjang</span>
-            <strong>
-              {bridge.dimensions.length !== null
-                ? `${bridge.dimensions.length} m`
-                : "—"}
-            </strong>
+            <strong>{bridge.dimensions.length !== null ? `${bridge.dimensions.length} m` : "—"}</strong>
           </div>
-
           <div>
             <span>Data kondisi</span>
             <strong>{latest?.year ?? "—"}</strong>
@@ -160,8 +124,8 @@ function BridgeCard({
             router.push(`/pemodelan-3d/${bridge.slug}`);
           }}
         >
-          Lihat Detail Jembatan
-          <span>→</span>
+          <span>Buka Model 3D</span>
+          <i className="bi bi-arrow-up-right" aria-hidden="true" />
         </button>
       </div>
     </article>
@@ -171,16 +135,11 @@ function BridgeCard({
 export default function Pemodelan3DPage() {
   const [search, setSearch] = useState("");
   const [districtFilter, setDistrictFilter] = useState("all");
-  const [conditionFilter, setConditionFilter] =
-    useState<ConditionFilter>("all");
+  const [conditionFilter, setConditionFilter] = useState<ConditionFilter>("all");
 
   const districts = useMemo(() => {
     return Array.from(
-      new Set(
-        bridges
-          .map((bridge) => bridge.identity.district)
-          .filter(Boolean)
-      )
+      new Set(bridges.map((bridge) => bridge.identity.district).filter(Boolean))
     ).sort();
   }, []);
 
@@ -199,27 +158,19 @@ export default function Pemodelan3DPage() {
         .join(" ")
         .toLowerCase();
 
-      const matchesSearch =
-        !keyword || searchable.includes(keyword);
-
-      const matchesDistrict =
-        districtFilter === "all" ||
-        bridge.identity.district === districtFilter;
-
+      const matchesSearch = !keyword || searchable.includes(keyword);
+      const matchesDistrict = districtFilter === "all" || bridge.identity.district === districtFilter;
       const latest = getLatestCondition(bridge);
       const group = getConditionGroup(latest?.value ?? null);
+      const matchesCondition = conditionFilter === "all" || group === conditionFilter;
 
-      const matchesCondition =
-        conditionFilter === "all" ||
-        group === conditionFilter;
-
-      return (
-        matchesSearch &&
-        matchesDistrict &&
-        matchesCondition
-      );
+      return matchesSearch && matchesDistrict && matchesCondition;
     });
   }, [search, districtFilter, conditionFilter]);
+
+  const criticalCount = useMemo(() => {
+    return bridges.filter((b) => (getLatestCondition(b)?.value ?? 0) >= 4).length;
+  }, []);
 
   const resetFilters = () => {
     setSearch("");
@@ -227,785 +178,361 @@ export default function Pemodelan3DPage() {
     setConditionFilter("all");
   };
 
+  return (
+    <>
+      <Header />
 
-return (
-  <>
-    <Header />
-
-    <main className="lintas-directory">
-      <div className="directory-container">
-        <section className="directory-section" id="direktori">
-          <div className="directory-heading">
-            <div>
+      <main className="lintas-directory">
+        <div className="directory-container">
+          <section className="directory-section" id="direktori">
+            <div className="directory-heading">
+              <div>
+                <span className="section-eyebrow">GALERI MODEL 3D • CESIUMJS &amp; REVIT</span>
+                <h2>Direktori Jembatan 3D Kota Yogyakarta</h2>
+              </div>
+              <div className="directory-stats-pills">
+                <span className="stat-pill">
+                  <strong>{filteredBridges.length}</strong> / {bridges.length} model ditampilkan
+                </span>
+                {criticalCount > 0 && (
+                  <span className="stat-pill is-crit">
+                    <i /> {criticalCount} kritis
+                  </span>
+                )}
+              </div>
             </div>
-          </div>
 
-          <div className="directory-toolbar">
-            <div className="search-box">
-              <span className="search-icon">⌕</span>
-              <input
-                type="search"
-                placeholder="Cari nama jembatan, ruas jalan, atau lokasi..."
-                value={search}
-                onChange={(event) => setSearch(event.target.value)}
-              />
+            <div className="directory-toolbar">
+              <div className="search-box">
+                <i className="bi bi-search search-icon" aria-hidden="true" />
+                <input
+                  type="search"
+                  placeholder="Cari nama jembatan, ruas jalan, atau lokasi..."
+                  value={search}
+                  onChange={(event) => setSearch(event.target.value)}
+                />
+                {search && (
+                  <button type="button" onClick={() => setSearch("")} aria-label="Hapus pencarian">
+                    <i className="bi bi-x-lg" aria-hidden="true" />
+                  </button>
+                )}
+              </div>
 
-              {search && (
-                <button
-                  type="button"
-                  onClick={() => setSearch("")}
-                  aria-label="Hapus pencarian"
+              <div className="filter-control">
+                <select
+                  id="district-filter"
+                  value={districtFilter}
+                  onChange={(event) => setDistrictFilter(event.target.value)}
                 >
-                  ×
-                </button>
+                  <option value="all">Semua Kemantren</option>
+                  {districts.map((district) => (
+                    <option key={district} value={district}>
+                      {district}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="filter-control">
+                <select
+                  id="condition-filter"
+                  value={conditionFilter}
+                  onChange={(event) => setConditionFilter(event.target.value as ConditionFilter)}
+                >
+                  <option value="all">Semua Kondisi</option>
+                  <option value="good">Baik</option>
+                  <option value="damaged">Rusak Ringan–Berat</option>
+                  <option value="critical">Kritis / Runtuh</option>
+                </select>
+              </div>
+
+              <button className="reset-filter" type="button" onClick={resetFilters}>
+                <i className="bi bi-arrow-counterclockwise" aria-hidden="true" />
+                Reset
+              </button>
+            </div>
+
+            <div className="directory-results">
+              {filteredBridges.length > 0 ? (
+                <div className="bridge-directory-grid">
+                  {filteredBridges.map((bridge) => (
+                    <BridgeCard key={bridge.slug} bridge={bridge} />
+                  ))}
+                </div>
+              ) : (
+                <div className="directory-empty">
+                  <i className="bi bi-search" aria-hidden="true" />
+                  <h3>Jembatan tidak ditemukan</h3>
+                  <p>Coba gunakan kata kunci atau filter yang berbeda.</p>
+                  <button type="button" onClick={resetFilters}>
+                    Tampilkan Semua Jembatan
+                  </button>
+                </div>
               )}
             </div>
+          </section>
 
-            <div className="filter-control">
-              <select
-                id="district-filter"
-                value={districtFilter}
-                onChange={(event) =>
-                  setDistrictFilter(event.target.value)
-                }
-              >
-                <option value="all">Semua Kecamatan</option>
-                {districts.map((district) => (
-                  <option key={district} value={district}>
-                    {district}
-                  </option>
-                ))}
-              </select>
+          <section className="directory-information">
+            <div className="information-icon">
+              <i className="bi bi-info-circle-fill" aria-hidden="true" />
             </div>
-
-            <div className="filter-control">
-              <select
-                id="condition-filter"
-                value={conditionFilter}
-                onChange={(event) =>
-                  setConditionFilter(
-                    event.target.value as ConditionFilter
-                  )
-                }
-              >
-                <option value="all">Semua Kondisi</option>
-                <option value="good">Baik</option>
-                <option value="damaged">Rusak Ringan–Berat</option>
-                <option value="critical">Kritis / Runtuh</option>
-              </select>
+            <div>
+              <strong>Informasi Infrastruktur Terintegrasi</strong>
+              <p>
+                Setiap aset jembatan memiliki halaman inspeksi tersendiri yang menyatukan profil teknis,
+                riwayat kondisi, dokumentasi lapangan, serta visualisasi model 3D BIM di atas mesin CesiumJS.
+              </p>
             </div>
+          </section>
+        </div>
+      </main>
 
-            <button
-              className="reset-filter"
-              type="button"
-              onClick={resetFilters}
-            >
-              ↺ Reset
-            </button>
-          </div>
-
-          <div className="directory-results">
-            {filteredBridges.length > 0 ? (
-              <div className="bridge-directory-grid">
-                {filteredBridges.map((bridge) => (
-                  <BridgeCard
-                    key={bridge.slug}
-                    bridge={bridge}
-                  />
-                ))}
-              </div>
-            ) : (
-              <div className="directory-empty">
-                <div>⌕</div>
-                <h3>Jembatan tidak ditemukan</h3>
-                <p>
-                  Coba gunakan kata kunci atau filter yang berbeda.
-                </p>
-                <button
-                  type="button"
-                  onClick={resetFilters}
-                >
-                  Tampilkan Semua Jembatan
-                </button>
-              </div>
-            )}
-          </div>
-        </section>
-
-        <section className="directory-information">
-          <div className="information-icon">◈</div>
-          <div>
-            <strong>Informasi Infrastruktur Terintegrasi</strong>
-            <p>
-              Setiap aset jembatan memiliki halaman informasi
-              tersendiri yang mengintegrasikan profil aset, data
-              kondisi, dokumentasi lapangan, dokumen teknis, serta
-              visualisasi model tiga dimensi.
-            </p>
-          </div>
-        </section>
-      </div>
-    </main>
-
-    <DirectoryStyles />
-  </>
-);
-
+      <DirectoryStyles />
+    </>
+  );
 }
 
 function DirectoryStyles() {
   return (
     <style jsx global>{`
-.lintas-directory {
-  position: relative;
-  isolation: isolate;
-  width: 100%;
-  min-height: 100vh;
+      .lintas-directory {
+        --d-card: linear-gradient(160deg, rgba(28, 76, 122, 0.94), rgba(18, 52, 88, 0.92));
+        --d-input: rgba(11, 35, 62, 0.94);
+        --d-border: rgba(160, 212, 245, 0.32);
+        --d-border-hover: rgba(255, 209, 102, 0.6);
+        --d-gold: #ffd166;
+        --d-cyan: #5fd0ff;
+        --d-text: #ffffff;
+        --d-sub: #e2eef7;
+        --d-muted: #b6cde0;
 
-  /* Memberi ruang untuk Header */
-  padding-top: 104px;
-  padding-bottom: 20px;
+        position: relative;
+        isolation: isolate;
+        width: 100%;
+        min-height: 100vh;
+        padding-top: 108px;
+        padding-bottom: 44px;
+        background: linear-gradient(135deg, #061d35 0%, #082743 48%, #061b32 100%);
+        color: var(--d-text);
+        font-family: "Roboto", system-ui, sans-serif;
+      }
 
-  /* Background navy mengikuti acuan LINTAS */
-  background: linear-gradient(
-    135deg,
-    #061d35 0%,
-    #082743 48%,
-    #061b32 100%
-  );
-
-  color: #eaf3f8;
-  font-family: inherit;
-}
-
-/* Grid teknis dan garis geometris seperti background pada halaman acuan */
-.lintas-directory::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  opacity: 0.78;
-  background-image:
-    /* Garis grid vertikal */
-    linear-gradient(
-      90deg,
-      transparent 0,
-      transparent 49px,
-      rgba(37, 133, 170, 0.15) 50px,
-      transparent 51px
-    ),
-    /* Garis grid horizontal */
-    linear-gradient(
-      0deg,
-      transparent 0,
-      transparent 49px,
-      rgba(37, 133, 170, 0.13) 50px,
-      transparent 51px
-    ),
-    /* Garis diagonal geometris */
-    repeating-linear-gradient(
-      45deg,
-      transparent 0,
-      transparent 118px,
-      rgba(35, 119, 157, 0.10) 119px,
-      rgba(35, 119, 157, 0.10) 121px,
-      transparent 122px,
-      transparent 238px
-    ),
-    repeating-linear-gradient(
-      -45deg,
-      transparent 0,
-      transparent 178px,
-      rgba(35, 119, 157, 0.08) 179px,
-      rgba(35, 119, 157, 0.08) 181px,
-      transparent 182px,
-      transparent 356px
-    );
-  background-size:
-    100px 100px,
-    100px 100px,
-    340px 340px,
-    420px 420px;
-  background-position: center top;
-}
+      .lintas-directory::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
+        opacity: 0.78;
+        background-image:
+          linear-gradient(90deg, transparent 0, transparent 49px, rgba(37, 133, 170, 0.15) 50px, transparent 51px),
+          linear-gradient(0deg, transparent 0, transparent 49px, rgba(37, 133, 170, 0.13) 50px, transparent 51px),
+          repeating-linear-gradient(45deg, transparent 0, transparent 118px, rgba(35, 119, 157, 0.1) 119px, rgba(35, 119, 157, 0.1) 121px, transparent 122px, transparent 238px),
+          repeating-linear-gradient(-45deg, transparent 0, transparent 178px, rgba(35, 119, 157, 0.08) 179px, rgba(35, 119, 157, 0.08) 181px, transparent 182px, transparent 356px);
+        background-size: 100px 100px, 100px 100px, 340px 340px, 420px 420px;
+        background-position: center top;
+      }
 
       .directory-container {
         position: relative;
         z-index: 1;
-        width: min(1440px, calc(100% - 56px));
+        width: min(1440px, calc(100% - 48px));
         margin: 0 auto;
       }
 
-      .directory-hero {
-        position: relative;
-        overflow: hidden;
-        background: #11283b;
-        color: white;
-      }
-
-      .directory-hero-background {
-        position: absolute;
-        inset: 0;
-        opacity: 0.55;
-        background:
-          radial-gradient(
-            ellipse at 78% 45%,
-            rgba(37, 133, 171, 0.36),
-            transparent 37%
-          ),
-          radial-gradient(
-            ellipse at 10% 100%,
-            rgba(24, 91, 124, 0.28),
-            transparent 40%
-          ),
-          linear-gradient(115deg, #10263a, #17384f);
-      }
-
-      .directory-hero-content {
-        position: relative;
-        z-index: 1;
-        padding-top: 39px;
-      }
-
-      .hero-eyebrow {
-        display: flex;
-        align-items: center;
-        gap: 9px;
-        color: #a8c2d4;
-        font-size: 12px;
-        font-weight: 800;
-        letter-spacing: 1.6px;
-      }
-
-      .hero-live-dot {
-        width: 7px;
-        height: 7px;
-        background: #47d6a1;
-        border-radius: 50%;
-        box-shadow: 0 0 10px rgba(71, 214, 161, 0.8);
-      }
-
-      .hero-main {
-        min-height: 400px;
-        display: grid;
-        grid-template-columns: 1.15fr 0.85fr;
-        align-items: center;
-        gap: 35px;
-      }
-
-      .hero-text h1 {
-        margin: 0;
-        color: white;
-        font-size: clamp(36px, 4.5vw, 58px);
-        font-weight: 850;
-        line-height: 1.12;
-        letter-spacing: -2px;
-      }
-
-      .hero-text h1 span {
-        color: #73c6df;
-      }
-
-      .hero-text > p {
-        max-width: 600px;
-        margin: 20px 0 24px;
-        color: #b6c9d7;
-        font-size: 13px;
-        line-height: 1.9;
-      }
-
-      .hero-actions {
-        display: flex;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 22px;
-      }
-
-      .hero-primary-button {
-        display: inline-flex;
-        align-items: center;
-        gap: 18px;
-        padding: 12px 17px;
-        color: #15334a;
-        background: #80d0e5;
-        border-radius: 6px;
-        font-size: 12px;
-        font-weight: 800;
-        text-decoration: none;
-        transition: background 0.2s ease;
-      }
-
-      .hero-primary-button:hover {
-        background: #a1e0ed;
-      }
-
-      .hero-primary-button span {
-        font-size: 16px;
-      }
-
-      .hero-data-label {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-      }
-
-      .hero-data-icon {
-        width: 35px;
-        height: 35px;
-        display: grid;
-        place-items: center;
-        color: #80d0e5;
-        background: rgba(255, 255, 255, 0.08);
-        border: 1px solid rgba(255, 255, 255, 0.12);
-        border-radius: 8px;
-        font-size: 17px;
-      }
-
-      .hero-data-label strong,
-      .hero-data-label small {
-        display: block;
-      }
-
-      .hero-data-label strong {
-        color: #e3edf4;
-        font-size: 12px;
-      }
-
-      .hero-data-label small {
-        margin-top: 4px;
-        color: #91a9bb;
-        font-size: 12px;
-      }
-
-      .hero-visual {
-        min-width: 0;
-        display: flex;
-        justify-content: center;
-      }
-
-      .hero-visual-frame {
-        width: min(100%, 420px);
-        height: 275px;
-        position: relative;
-        overflow: hidden;
-        border: 1px solid rgba(145, 197, 220, 0.22);
-        border-radius: 15px;
-        background:
-          linear-gradient(
-            135deg,
-            rgba(50, 105, 135, 0.18),
-            rgba(11, 34, 52, 0.4)
-          );
-      }
-
-      .hero-visual-grid {
-        position: absolute;
-        inset: 0;
-        opacity: 0.3;
-        background-image:
-          linear-gradient(rgba(150, 204, 226, 0.15) 1px, transparent 1px),
-          linear-gradient(
-            90deg,
-            rgba(150, 204, 226, 0.15) 1px,
-            transparent 1px
-          );
-        background-size: 27px 27px;
-        transform: perspective(450px) rotateX(15deg) scale(1.2);
-      }
-
-      .hero-visual-orbit {
-        position: absolute;
-        left: 50%;
-        top: 50%;
-        border: 1px solid rgba(108, 196, 223, 0.35);
-        border-radius: 50%;
-        transform: translate(-50%, -50%);
-      }
-
-      .orbit-one {
-        width: 220px;
-        height: 220px;
-      }
-
-      .orbit-two {
-        width: 300px;
-        height: 130px;
-        transform: translate(-50%, -50%) rotate(-28deg);
-      }
-
-      .hero-visual-center {
-        position: absolute;
-        left: 50%;
-        top: 50%;
-        display: flex;
-        align-items: center;
-        flex-direction: column;
-        transform: translate(-50%, -50%);
-      }
-
-      .hero-visual-symbol {
-        width: 75px;
-        height: 75px;
-        display: grid;
-        place-items: center;
-        color: #a4e1ee;
-        background: rgba(86, 165, 197, 0.13);
-        border: 1px solid rgba(142, 219, 238, 0.5);
-        border-radius: 20px;
-        font-size: 40px;
-        box-shadow: 0 0 35px rgba(76, 172, 208, 0.15);
-      }
-
-      .hero-visual-center strong {
-        margin-top: 13px;
-        color: white;
-        font-size: 19px;
-        letter-spacing: 4px;
-      }
-
-      .hero-visual-center small {
-        margin-top: 5px;
-        color: #8fb5c9;
-        font-size: 12px;
-        letter-spacing: 1.5px;
-      }
-
-      .hero-floating-tag {
-        position: absolute;
-        display: flex;
-        align-items: center;
-        gap: 7px;
-        padding: 8px 10px;
-        color: #c9e1ed;
-        background: rgba(10, 29, 45, 0.82);
-        border: 1px solid rgba(154, 201, 222, 0.2);
-        border-radius: 6px;
-        font-size: 12px;
-        font-weight: 800;
-        letter-spacing: 0.7px;
-      }
-
-      .tag-top {
-        top: 18px;
-        right: 17px;
-      }
-
-      .tag-bottom {
-        left: 17px;
-        bottom: 35px;
-      }
-
-      .tag-bottom span {
-        color: #75cce5;
-        font-size: 13px;
-      }
-
-      .floating-dot {
-        width: 6px;
-        height: 6px;
-        background: #46d7a3;
-        border-radius: 50%;
-      }
-
-      .hero-coordinate-label {
-        position: absolute;
-        right: 17px;
-        bottom: 15px;
-        color: #7294aa;
-        font-size: 12px;
-        letter-spacing: 1px;
-      }
-
-      .hero-bottom {
-        display: flex;
-        justify-content: space-between;
-        gap: 12px;
-        padding: 14px 0;
-        border-top: 1px solid rgba(255, 255, 255, 0.13);
-        color: #85a4b8;
-        font-size: 12px;
-        font-weight: 750;
-        letter-spacing: 1.2px;
-      }
-
-      .statistics-section {
-        padding-top: 38px;
-      }
-
-      .statistics-heading,
       .directory-heading {
         display: flex;
+        flex-wrap: wrap;
         justify-content: space-between;
         align-items: flex-end;
-        gap: 20px;
-        margin-bottom: 17px;
+        gap: 16px;
+        margin-bottom: 18px;
       }
 
       .section-eyebrow {
-        color: #8192a3;
-        font-size: 12px;
-        font-weight: 850;
-        letter-spacing: 1.5px;
-      }
-
-.statistics-heading h2,
-.directory-heading h2 {
-  margin: 6px 0 0;
-  color: #f0f6fa;
-  font-size: 22px;
-  font-weight: 850;
-  letter-spacing: -0.6px;
-}
-
-      .statistics-period {
-        padding: 7px 10px;
-        color: #7890a5;
-        background: #e9eff4;
-        border-radius: 5px;
-        font-size: 12px;
-        font-weight: 800;
-        letter-spacing: 0.8px;
-      }
-
-      .statistics-grid {
-        display: grid;
-        grid-template-columns: repeat(5, minmax(0, 1fr));
-        gap: 12px;
-      }
-
-      .stat-card {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        min-width: 0;
-        min-height: 104px;
-        padding: 17px 15px;
-        background: #fff;
-        border: 1px solid #e7edf2;
-        border-radius: 11px;
-        box-shadow: 0 3px 12px rgba(31, 53, 75, 0.025);
-      }
-
-      .stat-icon {
-        width: 37px;
-        height: 37px;
-        flex: 0 0 auto;
-        display: grid;
-        place-items: center;
-        color: #3d82a9;
-        background: #eaf3f8;
-        border-radius: 9px;
-        font-size: 17px;
-        font-weight: 800;
-      }
-
-      .stat-green {
-        color: #169b70;
-        background: #e7f5ef;
-      }
-
-      .stat-orange {
-        color: #d58c31;
-        background: #fbf2e5;
-      }
-
-      .stat-red {
-        color: #c34d49;
-        background: #f9eceb;
-      }
-
-      .stat-gray {
-        color: #8793a1;
-        background: #eef1f4;
-      }
-
-      .stat-content {
-        min-width: 0;
-      }
-
-      .stat-content span,
-      .stat-content strong,
-      .stat-content small {
         display: block;
+        color: var(--d-gold);
+        font-size: 11.5px;
+        font-weight: 800;
+        letter-spacing: 1.4px;
       }
 
-      .stat-content span {
-        color: #8291a1;
-        font-size: 12px;
-        font-weight: 700;
+      .directory-heading h2 {
+        margin: 6px 0 0;
+        color: var(--d-text);
+        font-size: clamp(22px, 2.4vw, 28px);
+        font-weight: 800;
+        letter-spacing: -0.4px;
       }
 
-      .stat-content strong {
-        margin-top: 4px;
-        color: #263b50;
-        font-size: 25px;
-        font-weight: 850;
-        line-height: 1.1;
-      }
-
-      .stat-content small {
-        margin-top: 5px;
-        color: #a0aab5;
-        font-size: 12px;
-      }
-
-      .directory-section {
-        padding-top: 10px;
-        scroll-margin-top: 90px;
-      }
-
-      .directory-heading {
-        margin-bottom: 20px;
-      }
-
-      .directory-heading p {
-        margin: 7px 0 0;
-        color: #8291a0;
-        font-size: 12px;
-        line-height: 1.7;
-      }
-
-      .directory-total {
+      .directory-stats-pills {
         display: flex;
-        align-items: baseline;
-        gap: 6px;
-        color: #8a98a6;
-        font-size: 12px;
+        flex-wrap: wrap;
+        gap: 10px;
       }
 
-      .directory-total strong {
-        color: #315f7e;
-        font-size: 23px;
-        font-weight: 850;
+      .stat-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 7px 14px;
+        border-radius: 999px;
+        background: rgba(22, 62, 102, 0.9);
+        border: 1px solid var(--d-border);
+        color: var(--d-sub);
+        font-size: 12.5px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
       }
 
+      .stat-pill strong {
+        color: var(--d-gold);
+      }
+
+      .stat-pill.is-crit {
+        background: rgba(239, 68, 68, 0.2);
+        border-color: rgba(248, 113, 113, 0.45);
+        color: #fecaca;
+      }
+
+      .stat-pill.is-crit i {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #f87171;
+      }
+
+      /* ---------- Toolbar ---------- */
       .directory-toolbar {
         display: grid;
-        grid-template-columns: minmax(240px, 1fr) 190px 190px auto;
-        gap: 10px;
-        align-items: end;
-        margin-bottom: 19px;
-        padding: 14px;
-        background: #fff;
-        border: 1px solid #e5ebf0;
-        border-radius: 11px;
+        grid-template-columns: minmax(240px, 1fr) 210px 210px auto;
+        gap: 12px;
+        align-items: center;
+        margin-bottom: 22px;
+        padding: 14px 16px;
+        background: var(--d-card);
+        border: 1px solid var(--d-border);
+        border-radius: 16px;
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.12);
       }
 
       .search-box {
-        min-width: 0;
-        height: 39px;
+        height: 44px;
         display: flex;
         align-items: center;
-        gap: 9px;
-        padding: 0 11px;
-        background: #f7f9fb;
-        border: 1px solid #e8edf2;
-        border-radius: 6px;
+        gap: 10px;
+        padding: 0 14px;
+        background: var(--d-input);
+        border: 1px solid var(--d-border);
+        border-radius: 10px;
+      }
+
+      .search-box:focus-within {
+        border-color: var(--d-gold);
+        box-shadow: 0 0 0 3px rgba(255, 209, 102, 0.16);
       }
 
       .search-icon {
-        color: #7890a4;
-        font-size: 19px;
+        color: var(--d-cyan);
+        font-size: 15px;
       }
 
       .search-box input {
         width: 100%;
         min-width: 0;
-        color: #344b60;
+        color: #fff;
         background: transparent;
         border: 0;
         outline: none;
-        font-family: inherit;
         font-size: 14px;
       }
 
       .search-box input::placeholder {
-        color: #a2adba;
+        color: #93b0c7;
       }
 
       .search-box button {
-        color: #8a98a6;
+        color: var(--d-muted);
         background: transparent;
         border: 0;
         cursor: pointer;
-        font-size: 18px;
-      }
-
-      .filter-control {
-        min-width: 0;
-      }
-
-      .filter-control label {
-        display: block;
-        margin-bottom: 5px;
-        color: #8190a0;
-        font-size: 12px;
-        font-weight: 750;
       }
 
       .filter-control select {
         width: 100%;
-        height: 39px;
-        padding: 0 9px;
-        color: #41566b;
-        background: #f7f9fb;
-        border: 1px solid #e8edf2;
-        border-radius: 6px;
+        height: 44px;
+        padding: 0 12px;
+        color: #fff;
+        background: var(--d-input);
+        border: 1px solid var(--d-border);
+        border-radius: 10px;
         outline: none;
-        font-family: inherit;
-        font-size: 14px;
+        font-size: 13.5px;
+      }
+
+      .filter-control select option {
+        background: #0d2b49;
+        color: #fff;
+      }
+
+      .filter-control select:focus {
+        border-color: var(--d-gold);
       }
 
       .reset-filter {
-        height: 39px;
-        padding: 0 13px;
-        color: #5b7f99;
-        background: #edf4f8;
-        border: 1px solid #e0ebf1;
-        border-radius: 6px;
-        font-family: inherit;
-        font-size: 14px;
-        font-weight: 750;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        height: 44px;
+        padding: 0 16px;
+        color: var(--d-gold);
+        background: rgba(255, 209, 102, 0.14);
+        border: 1px solid rgba(255, 209, 102, 0.38);
+        border-radius: 10px;
+        font-size: 13.5px;
+        font-weight: 700;
         cursor: pointer;
+        transition: background 0.18s ease, color 0.18s ease;
       }
 
       .reset-filter:hover {
-        background: #e1eef5;
+        background: var(--d-gold);
+        color: #082038;
       }
 
+      /* ---------- Grid & Card ---------- */
       .bridge-directory-grid {
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 17px;
+        gap: 20px;
       }
 
       .bridge-card {
+        display: flex;
+        flex-direction: column;
         min-width: 0;
         overflow: hidden;
-        background: white;
-        border: 1px solid #e5ebf0;
-        border-radius: 12px;
+        background: var(--d-card);
+        border: 1px solid var(--d-border);
+        border-radius: 18px;
         cursor: pointer;
-        transition:
-          transform 0.2s ease,
-          box-shadow 0.2s ease,
-          border-color 0.2s ease;
+        box-shadow: 0 14px 32px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+        transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
       }
 
       .bridge-card:hover,
       .bridge-card:focus-visible {
-        transform: translateY(-4px);
-        border-color: #b7d0df;
-        box-shadow: 0 12px 28px rgba(28, 55, 78, 0.09);
+        transform: translateY(-5px);
+        border-color: var(--d-border-hover);
+        box-shadow: 0 20px 44px rgba(0, 0, 0, 0.38);
         outline: none;
       }
 
       .bridge-card-image {
-        height: 190px;
+        height: 200px;
         position: relative;
         overflow: hidden;
-        background: #e4ebef;
+        background: #0d2640;
       }
 
       .bridge-card-image > img {
@@ -1017,7 +544,7 @@ function DirectoryStyles() {
       }
 
       .bridge-card:hover .bridge-card-image > img {
-        transform: scale(1.045);
+        transform: scale(1.06);
       }
 
       .bridge-image-placeholder {
@@ -1026,57 +553,52 @@ function DirectoryStyles() {
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        gap: 9px;
-        color: #8b9ba9;
-        background:
-          linear-gradient(135deg, #e7edf1, #d8e3e9);
+        gap: 8px;
+        color: var(--d-muted);
       }
 
-      .bridge-image-placeholder span {
-        font-size: 35px;
-      }
-
-      .bridge-image-placeholder small {
-        font-size: 12px;
+      .bridge-image-placeholder i {
+        font-size: 32px;
       }
 
       .bridge-image-overlay {
         position: absolute;
         inset: 0;
         pointer-events: none;
-        background: linear-gradient(
-          to bottom,
-          rgba(12, 30, 44, 0.22),
-          transparent 40%,
-          rgba(12, 30, 44, 0.12)
-        );
+        background: linear-gradient(180deg, rgba(6, 26, 48, 0.42) 0%, transparent 45%, rgba(6, 26, 48, 0.65) 100%);
       }
 
       .bridge-image-category {
         position: absolute;
-        top: 13px;
-        left: 13px;
-        padding: 7px 9px;
-        color: white;
-        background: rgba(14, 36, 53, 0.77);
-        border: 1px solid rgba(255, 255, 255, 0.2);
-        border-radius: 5px;
-        font-size: 12px;
+        top: 12px;
+        left: 12px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 10px;
+        color: var(--d-gold);
+        background: rgba(6, 26, 48, 0.82);
+        border: 1px solid rgba(255, 209, 102, 0.38);
+        border-radius: 999px;
+        backdrop-filter: blur(8px);
+        font-size: 11px;
         font-weight: 800;
-        letter-spacing: 0.9px;
+        letter-spacing: 0.6px;
       }
 
       .bridge-condition-badge {
         position: absolute;
         right: 12px;
         bottom: 12px;
-        display: flex;
+        display: inline-flex;
         align-items: center;
         gap: 6px;
-        padding: 7px 9px;
-        border-radius: 5px;
-        font-size: 12px;
-        font-weight: 800;
+        padding: 5px 11px;
+        border: 1px solid transparent;
+        border-radius: 999px;
+        backdrop-filter: blur(8px);
+        font-size: 11.5px;
+        font-weight: 700;
       }
 
       .bridge-condition-badge i {
@@ -1086,343 +608,175 @@ function DirectoryStyles() {
       }
 
       .bridge-card-content {
-        padding: 17px;
-      }
-
-      .bridge-card-topline {
         display: flex;
-        justify-content: space-between;
-        align-items: center;
-        color: #9aa7b3;
-        font-size: 12px;
-        font-weight: 800;
-        letter-spacing: 0.8px;
-      }
-
-      .bridge-card-arrow {
-        color: #6a9cba;
-        font-size: 15px;
+        flex-direction: column;
+        flex: 1;
+        padding: 18px;
       }
 
       .bridge-card h3 {
-        margin: 9px 0 7px;
-        color: #263b50;
-        font-size: 18px;
-        font-weight: 850;
-        letter-spacing: -0.4px;
+        margin: 0 0 6px;
+        color: #ffffff;
+        font-size: 18.5px;
+        font-weight: 800;
+        letter-spacing: -0.3px;
       }
 
       .bridge-location {
         display: flex;
         align-items: center;
         gap: 6px;
-        color: #8b98a6;
-        font-size: 12px;
+        color: var(--d-muted);
+        font-size: 13px;
       }
 
-      .bridge-location span {
-        color: #5485a3;
-        font-size: 14px;
+      .bridge-location i {
+        color: var(--d-cyan);
+        font-size: 13px;
       }
 
       .bridge-card-divider {
         height: 1px;
-        margin: 17px 0 13px;
-        background: #edf0f3;
+        margin: 15px 0 13px;
+        background: rgba(160, 212, 245, 0.18);
       }
 
       .bridge-card-meta {
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 7px;
-      }
-
-      .bridge-card-meta > div {
-        min-width: 0;
-      }
-
-      .bridge-card-meta span,
-      .bridge-card-meta strong {
-        display: block;
+        gap: 10px;
+        font-variant-numeric: tabular-nums;
       }
 
       .bridge-card-meta span {
-        color: #98a4b0;
-        font-size: 12px;
+        display: block;
+        color: var(--d-muted);
+        font-size: 11.5px;
       }
 
       .bridge-card-meta strong {
-        margin-top: 5px;
-        color: #41576c;
-        font-size: 12px;
-        font-weight: 800;
+        display: block;
+        margin-top: 3px;
+        color: #ffffff;
+        font-size: 13.5px;
+        font-weight: 700;
       }
 
       .bridge-card-button {
+        margin-top: auto;
         width: 100%;
         display: flex;
         justify-content: space-between;
         align-items: center;
         margin-top: 16px;
-        padding: 11px 12px;
-        color: #39799f;
-        background: #eef5f9;
-        border: 1px solid #e4eef4;
-        border-radius: 6px;
-        font-family: inherit;
-        font-size: 12px;
+        padding: 11px 14px;
+        color: #082038;
+        background: linear-gradient(90deg, #ffd166, #ffc043);
+        border: 0;
+        border-radius: 10px;
+        font-size: 13px;
         font-weight: 800;
         cursor: pointer;
-        transition: background 0.2s ease;
+        transition: filter 0.18s ease, transform 0.18s ease;
       }
 
       .bridge-card-button:hover {
-        background: #e0eef5;
+        filter: brightness(1.08);
       }
 
-      .bridge-card-button span {
-        font-size: 15px;
-      }
-
+      /* ---------- Empty & Info ---------- */
       .directory-empty {
-        padding: 55px 20px;
-        background: white;
-        border: 1px dashed #d7e0e8;
-        border-radius: 12px;
+        padding: 60px 24px;
+        background: var(--d-card);
+        border: 1px dashed var(--d-border);
+        border-radius: 18px;
         text-align: center;
       }
 
-      .directory-empty > div {
-        color: #86a0b3;
-        font-size: 35px;
+      .directory-empty i {
+        color: var(--d-cyan);
+        font-size: 32px;
       }
 
       .directory-empty h3 {
-        color: #334a5f;
-        font-size: 17px;
+        margin: 12px 0 6px;
+        color: #fff;
       }
 
       .directory-empty p {
-        color: #8d9aa7;
-        font-size: 12px;
+        color: var(--d-muted);
+        font-size: 13px;
       }
 
       .directory-empty button {
-        margin-top: 10px;
-        padding: 10px 14px;
-        color: white;
-        background: #276d96;
+        margin-top: 14px;
+        padding: 10px 18px;
+        color: #082038;
+        background: var(--d-gold);
         border: 0;
-        border-radius: 6px;
-        font-size: 12px;
+        border-radius: 10px;
+        font-weight: 700;
         cursor: pointer;
       }
 
       .directory-information {
         display: flex;
         align-items: flex-start;
-        gap: 15px;
-        margin-top: 35px;
-        padding: 19px 21px;
-        background: #eaf2f7;
-        border: 1px solid #dce9f0;
-        border-radius: 10px;
+        gap: 14px;
+        margin-top: 28px;
+        padding: 18px 20px;
+        background: var(--d-card);
+        border: 1px solid var(--d-border);
+        border-radius: 14px;
       }
 
       .information-icon {
-        width: 36px;
-        height: 36px;
+        width: 38px;
+        height: 38px;
         flex: 0 0 auto;
         display: grid;
         place-items: center;
-        color: #397da5;
-        background: #d8eaf4;
-        border-radius: 8px;
+        color: var(--d-cyan);
+        background: rgba(95, 208, 255, 0.14);
+        border-radius: 10px;
         font-size: 18px;
       }
 
       .directory-information strong {
         display: block;
-        color: #000000;
-        font-size: 11px;
+        color: #fff;
+        font-size: 14px;
       }
 
       .directory-information p {
-        margin: 6px 0 0;
-        color: #000000;
-        font-size: 12px;
-        line-height: 1.7;
-      }
-
-      .directory-footer {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 15px;
-        margin-top: 36px;
-        padding: 20px 0 25px;
-        border-top: 1px solid rgba(207, 229, 242, 0.20);
-      }
-
-      .directory-footer strong,
-      .directory-footer span {
-        display: block;
-      }
-
-      .directory-footer strong {
-        color: #315f7d;
-        font-size: 14px;
-        letter-spacing: 1.5px;
-      }
-
-      .directory-footer div span {
-        margin-top: 4px;
-        color: #8b98a6;
-        font-size: 12px;
-      }
-
-      .directory-footer > span {
-        color: #98a5b1;
-        font-size: 12px;
-        font-weight: 800;
-        letter-spacing: 1px;
+        margin: 5px 0 0;
+        color: var(--d-muted);
+        font-size: 13px;
+        line-height: 1.6;
       }
 
       @media (max-width: 1100px) {
-        .statistics-grid {
-          grid-template-columns: repeat(3, minmax(0, 1fr));
-        }
-
         .bridge-directory-grid {
           grid-template-columns: repeat(2, minmax(0, 1fr));
         }
-
-        .directory-toolbar {
-          grid-template-columns: minmax(200px, 1fr) 160px 160px;
-        }
-
-        .reset-filter {
-          grid-column: 3;
-        }
-      }
-
-      @media (max-width: 700px) {
-        .directory-container {
-          width: calc(100% - 28px);
-        }
-
-        .directory-hero-content {
-          padding-top: 27px;
-        }
-
-        .hero-main {
-          grid-template-columns: 1fr;
-          padding-top: 32px;
-          gap: 26px;
-        }
-
-        .hero-text h1 {
-          font-size: 37px;
-        }
-
-        .hero-text > p {
-          font-size: 12px;
-        }
-
-        .hero-visual-frame {
-          height: 230px;
-        }
-
-        .hero-bottom {
-          font-size: 12px;
-        }
-
-        .statistics-heading,
-        .directory-heading {
-          align-items: flex-start;
-          flex-direction: column;
-        }
-
-        .statistics-grid {
-          grid-template-columns: repeat(2, minmax(0, 1fr));
-          gap: 9px;
-        }
-
-        .stat-card {
-          min-height: 90px;
-          gap: 8px;
-          padding: 12px 9px;
-        }
-
-        .stat-icon {
-          width: 30px;
-          height: 30px;
-          font-size: 14px;
-        }
-
-        .stat-content span {
-          font-size: 12px;
-        }
-
-        .stat-content strong {
-          font-size: 22px;
-        }
-
-        .stat-content small {
-          font-size: 12px;
-        }
-
         .directory-toolbar {
           grid-template-columns: 1fr 1fr;
-          gap: 10px;
         }
-
         .search-box {
           grid-column: 1 / -1;
         }
+      }
 
-        .reset-filter {
-          grid-column: auto;
+      @media (max-width: 680px) {
+        .directory-container {
+          width: calc(100% - 28px);
         }
-
         .bridge-directory-grid {
           grid-template-columns: 1fr;
         }
-
-        .bridge-card-image {
-          height: 205px;
+        .directory-toolbar {
+          grid-template-columns: 1fr;
         }
-
-        .directory-total {
-          align-self: flex-start;
-        }
-
-        .directory-footer {
-          align-items: flex-start;
-          flex-direction: column;
-        }
-
-        .directory-footer > span {
-          line-height: 1.7;
-        }
-        .directory-footer strong {
-  color: #a9d9ed;
-}
-
-.directory-footer div span {
-  color: #c0d2df;
-}
-
-.directory-footer > span {
-  color: #a8c0d1;
-}
-  .lintas-directory {
-    padding-top: 78px;
-  }
-
-  .directory-container {
-    width: calc(100% - 28px);
-  }
       }
     `}</style>
   );

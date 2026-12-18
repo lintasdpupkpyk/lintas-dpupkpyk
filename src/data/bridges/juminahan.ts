@@ -7,65 +7,65 @@ export const juminahan: BridgeData = {
   name: "Jembatan Juminahan",
 
   identity: {
-    roadNumber: "N_1020",
-    roadName: "Jalan Juminahan",
-    village: "Suryatmajan",
-    district: "Danurejan",
+    roadNumber: "N_2051",
+    roadName: "Jalan Kol. Sugiyono",
+    village: "Keparakan",
+    district: "Mergangsan",
     city: "Kota Yogyakarta",
 
     // Titik tengah bounding envelope CityGML
-    latitude: -7.796741666666667,
-    longitude: 110.3701111111111,
+    latitude: -7.815547222222222,
+    longitude: 110.37466111111111,
 
-    latitudeText: `7° 47' 48.27" LS`,
-    longitudeText: `110° 22' 12.40" BT`,
+    latitudeText: `7°48'55.97" LS`,
+    longitudeText: `110°22'28.78" BT`,
 
-    yearBuilt: 1989,
+    yearBuilt: 1981,
     operationalStatus: "Beroperasi",
     riverValue: 1,
     riverCondition: "Baik",
   },
 
   dimensions: {
-    length: 41,
-    width: 9.4,
+    length: 29,
+    width: 15.3,
     spans: 1,
   },
 
   history: [{
-      year: 2020,
-      value: 2,
-      note: "Rusak Sedang",
-    },
-    {
-      year: 2021,
-      value: 2,
-      note: "Rusak Sedang",
-    },
-    {
-      year: 2022,
-      value: 2,
-      note: "Rusak Sedang",
-    },
-    {
-      year: 2023,
-      value: 2,
-      note: "Rusak Sedang",
-    },
-    {
-      year: 2024,
-      value: 2,
-      note: "Rusak Sedang",
-    },],
+    year: 2020,
+    value: 2,
+    note: "Rusak Sedang",
+  },
+  {
+    year: 2021,
+    value: 2,
+    note: "Rusak Sedang",
+  },
+  {
+    year: 2022,
+    value: 2,
+    note: "Rusak Sedang",
+  },
+  {
+    year: 2023,
+    value: 2,
+    note: "Rusak Sedang",
+  },
+  {
+    year: 2024,
+    value: 2,
+    note: "Rusak Sedang",
+  },],
 
   currentCondition: {
     score: 2,
     condition: "Rusak Sedang",
     stability: "Mantap",
     handlingPlan: "Memerlukan Perbaikan Berkala",
-    construction: "Struktur Baja Komposit",
-    damage: ["Terjadi Korosi Beberapa Bagian Gelagar Baja"],
-    recommendations: ["Melakukan Pengecatan Gelagar Baja Dengan Cat Anti Karat"],
+    construction: "Rangka Baja",
+    damage: ["Struktur Baja Mulai Terjadi Korosi"],
+    recommendations: ["Pengecatan Ulang Struktur Baja"],
   },
 
   components: {
@@ -82,7 +82,7 @@ export const juminahan: BridgeData = {
       },
       {
         name: "Perlengkapan (Sandaran, Railing, Pipa Cucuran)",
-        type: "Pipa Baja",
+        type: "Beton dan Pas. Bata",
         value: 1,
       },
     ],
@@ -91,7 +91,7 @@ export const juminahan: BridgeData = {
       {
         name: "Abutmen/Pilar",
         type: "Beton Bertulang",
-        value: 1,
+        value: 2,
       },
       {
         name: "Pondasi",
@@ -108,28 +108,28 @@ export const juminahan: BridgeData = {
 
   model: {
     terrainAssetId: 6247607,
-    mainAssetId: 6247959,
-    areaAssetId: 6252473,
-    riverAssetId: 6252471,
+    mainAssetId: 6204253,
+    areaAssetId: 6252495,
+    riverAssetId: 6252491,
   },
 
   photos: [
     {
-    title: "Foto Jembatan Juminahan 1",
-    url: r2Asset("landscape/tungkak 1.JPG"),
-  },
+      title: "Foto Jembatan Juminahan 1",
+      url: r2Asset("landscape/juminahan.png"),
+    },
     {
-    title: "Foto Jembatan Juminahan 2",
-    url: r2Asset("landscape/tungkak 2.jpeg"),
-  },
+      title: "Foto Jembatan Juminahan 2",
+      url: r2Asset("landscape/juminahan 2.jpeg"),
+    },
     {
-    title: "Foto Jembatan Juminahan 3",
-    url: r2Asset("landscape/tungkak 3.jpeg"),
-  },
+      title: "Foto Jembatan Juminahan 3",
+      url: r2Asset("landscape/juminahan 3.jpeg"),
+    },
     {
-    title: "Foto Jembatan Juminahan 4",
-    url: r2Asset("landscape/tungkak 4.jpeg"),
-  },
+      title: "Foto Jembatan Juminahan 4",
+      url: r2Asset("landscape/juminahan 4.jpeg"),
+    },
   ],
 
   documents: [
@@ -143,5 +143,26 @@ export const juminahan: BridgeData = {
       type: "zip",
       url: r2Asset("jembatan_juminahan.zip", "data"),
     },
+    {
+      title: "Peta Topografi Situasi Jembatan Juminahan",
+      type: "pdf",
+      url: r2Asset("peta_topografi/Peta Topografi Situasi Jembatan Juminahan.pdf", "data"),
+    },
+    {
+      title: "Peta Kontur Jembatan Juminahan",
+      type: "pdf",
+      url: r2Asset("peta_kontur/Peta Kontur Juminahan.pdf", "data"),
+    },
+    {
+      title: "Data Kontur Jembatan Juminahan",
+      type: "zip",
+      url: r2Asset("Kontur Juminahan.zip", "data"),
+    },
+    {
+      title: "Model 3D SketchUp (.SKP) — Jembatan Juminahan",
+      url: r2Asset("sketchup/Jembatan Juminahan.skp", "data"),
+      type: "skp",
+    },
+
   ],
 };

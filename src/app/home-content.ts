@@ -12,12 +12,12 @@ const homeContent = `
       <div class="hero-copy">
         <p class="hero-agency">
           <span class="pulse-dot" aria-hidden="true"></span>
-          Digital Twin Infrastruktur • DPUPKP Kota Yogyakarta
+          Bridge Spatial Intelligence Platform • DPUPKP Kota Yogyakarta
         </p>
-        <h1 id="lintas-hero-title">Layanan Informasi Jembatan Kota Yogyakarta.</h1>
-        <p class="lead">
-          Platform geospasial terpadu yang menyatukan pemetaan 2D GeoJSON, atribut teknis aset, dan model 3D BIM Revit di atas mesin CesiumJS.
-        </p>
+        <h1 id="lintas-hero-title">Layanan Informasi Jembatan Kota Yogyakarta</h1>
+          <p class="lead">
+            Sistem visualisasi infrastruktur jembatan terintegrasi yang menghadirkan pemetaan geospasial 2D, informasi teknis aset, dan pemodelan 3D dalam satu ekosistem spasial interaktif.
+          </p>
 
         <div class="hero-actions">
           <a href="/persebaran" class="btn btn-gold">
@@ -127,7 +127,7 @@ const homeContent = `
             <text class="lbl" x="236" y="132">Jembatan</text>
           </svg>
 
-          <svg class="vs v3d" viewBox="0 0 400 250" role="img" aria-label="Ilustrasi model 3D jembatan kabel dengan dua pilon">
+          <svg class="vs v3d" viewBox="0 0 400 250" role="img" aria-label="Ilustrasi model 3D jembatan">
             <path class="wat" d="M10 205 H390 M30 220 H370 M55 235 H345"/>
             <path class="pyl" d="M135 175 V52 M265 175 V52"/>
             <path class="cab" d="M135 52 L45 175 M135 52 L70 175 M135 52 L95 175 M135 52 L120 175 M135 52 L160 175 M135 52 L185 175 M265 52 L215 175 M265 52 L240 175 M265 52 L280 175 M265 52 L305 175 M265 52 L330 175 M265 52 L355 175"/>

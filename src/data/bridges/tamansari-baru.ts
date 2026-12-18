@@ -3,7 +3,7 @@ import { r2Asset } from "@/lib/assets";
 export const tamansariBaru: BridgeData = {
   id: null,
   slug: "tamansariBaru",
-  name: "Jembatan Tamansari Baru (Sugeng Jeroni)",
+  name: "Jembatan Tamansari Baru",
 
   identity: {
     roadNumber: "N_3048",
@@ -104,10 +104,10 @@ export const tamansariBaru: BridgeData = {
     ],
   },
   model: {
-  terrainAssetId: 6247607,
-  mainAssetId: 6194297,
-  areaAssetId: 6252101,
-  riverAssetId: 6252097,
+    terrainAssetId: 6247607,
+    mainAssetId: 6194297,
+    areaAssetId: 6252101,
+    riverAssetId: 6252097,
   },
 
   streetView: {
@@ -118,49 +118,55 @@ export const tamansariBaru: BridgeData = {
   },
 
   photos: [
-  {
-    title: "Foto Jembatan Tamansari Baru Tampak Oblique",
-    url: r2Asset("landscape/tamansaribaru_1.JPG"),
-  },
-     {
-    title: "Foto Jembatan Tamansari Baru Tampak Atas",
-    url: r2Asset("landscape/tamansaribaru_2.JPG"),
-  },
-     {
-    title: "Foto Jembatan Tamansari Baru Sisi Kiri",
-    url: r2Asset("landscape/tamansaribaru_3.JPG"),
-  },
-     {
-    title: "Foto Jembatan Tamansari Baru Tampak Bawah",
-    url: r2Asset("landscape/tamansaribaru_4.jpeg"),
-  },
-],
-
-documents: [
-  {
-    title: "Dokumen Teknis Jembatan Tamansari Baru",
-    type: "pdf",
-    url: r2Asset("Jembatan Taman Sari Baru.pdf", "data"),
-  },
-  {
-    title: "Data DWG Jembatan Tamansari Baru",
-    type: "zip",
-    url: r2Asset("jembatan_taman_sari_baru.zip", "data"),
-  },
-  {
-    title: "Peta Topografi Situasi Jembatan Sardjito",
-    type: "pdf",
-    url: r2Asset("peta_topografi/Peta Topografi Situasi Jembatan Sugeng Jeroni.pdf", "data"),
-  },
     {
-    title: "Peta Kontur Jembatan Sardjito",
-    type: "pdf",
-    url: r2Asset("peta_kontur/Peta Kontur Jembatan Sugeng Jeroni.pdf", "data"),
-  },
-  {
-    title: "Data Kontur Jembatan Tamansari Baru",
-    type: "zip",
-    url: r2Asset("Kontur Sugeng Jeroni.zip", "data"),
-  },
-],
+      title: "Foto Jembatan Tamansari Baru Tampak Oblique",
+      url: r2Asset("landscape/tamansaribaru_1.JPG"),
+    },
+    {
+      title: "Foto Jembatan Tamansari Baru Tampak Atas",
+      url: r2Asset("landscape/tamansaribaru_2.JPG"),
+    },
+    {
+      title: "Foto Jembatan Tamansari Baru Sisi Kiri",
+      url: r2Asset("landscape/tamansaribaru_3.JPG"),
+    },
+    {
+      title: "Foto Jembatan Tamansari Baru Tampak Bawah",
+      url: r2Asset("landscape/tamansaribaru_4.jpeg"),
+    },
+  ],
+
+  documents: [
+    {
+      title: "Dokumen Teknis Jembatan Tamansari Baru",
+      type: "pdf",
+      url: r2Asset("Jembatan Taman Sari Baru.pdf", "data"),
+    },
+    {
+      title: "Data DWG Jembatan Tamansari Baru",
+      type: "zip",
+      url: r2Asset("jembatan_taman_sari_baru.zip", "data"),
+    },
+    {
+      title: "Peta Topografi Situasi Jembatan Sardjito",
+      type: "pdf",
+      url: r2Asset("peta_topografi/Peta Topografi Situasi Jembatan Sugeng Jeroni.pdf", "data"),
+    },
+    {
+      title: "Peta Kontur Jembatan Sardjito",
+      type: "pdf",
+      url: r2Asset("peta_kontur/Peta Kontur Jembatan Sugeng Jeroni.pdf", "data"),
+    },
+    {
+      title: "Data Kontur Jembatan Tamansari Baru",
+      type: "zip",
+      url: r2Asset("Kontur Sugeng Jeroni.zip", "data"),
+    },
+    {
+      title: "Model 3D SketchUp Jembatan Tamansari Baru",
+      url: r2Asset("sketchup/Jembatan Tamansari Baru.skp", "data"),
+      type: "skp",
+    },
+  ],
+
 };

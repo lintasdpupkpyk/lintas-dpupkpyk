@@ -33,30 +33,30 @@ export const sudirman: BridgeData = {
   },
 
   history: [{
-      year: 2020,
-      value: 2,
-      note: "Rusak Sedang",
-    },
-    {
-      year: 2021,
-      value: 2,
-      note: "Rusak Sedang",
-    },
-    {
-      year: 2022,
-      value: 2,
-      note: "Rusak Sedang",
-    },
-    {
-      year: 2023,
-      value: 2,
-      note: "Rusak Sedang",
-    },
-    {
-      year: 2024,
-      value: 2,
-      note: "Rusak Sedang",
-    },],
+    year: 2020,
+    value: 2,
+    note: "Rusak Sedang",
+  },
+  {
+    year: 2021,
+    value: 2,
+    note: "Rusak Sedang",
+  },
+  {
+    year: 2022,
+    value: 2,
+    note: "Rusak Sedang",
+  },
+  {
+    year: 2023,
+    value: 2,
+    note: "Rusak Sedang",
+  },
+  {
+    year: 2024,
+    value: 2,
+    note: "Rusak Sedang",
+  },],
 
   currentCondition: {
     score: 2,
@@ -115,21 +115,21 @@ export const sudirman: BridgeData = {
 
   photos: [
     {
-    title: "Foto Jembatan Sudirman 1",
-    url: r2Asset("landscape/sudirman 1.JPG"),
-  },
+      title: "Foto Jembatan Sudirman Atas",
+      url: r2Asset("landscape/sudirman 1.JPG"),
+    },
     {
-    title: "Foto Jembatan Sudirman 2",
-    url: r2Asset("landscape/sudirman 2.jpeg"),
-  },
+      title: "Foto Jembatan Sudirman Samping",
+      url: r2Asset("landscape/sudirman 2.jpeg"),
+    },
     {
-    title: "Foto Jembatan Sudirman 3",
-    url: r2Asset("landscape/sudirman 3.jpeg"),
-  },
+      title: "Foto Jembatan Sudirman Bawah",
+      url: r2Asset("landscape/sudirman 3.jpeg"),
+    },
     {
-    title: "Foto Jembatan Sudirman 4",
-    url: r2Asset("landscape/sudirman 4.jpeg"),
-  },
+      title: "Foto Jembatan Sudirman Oblique",
+      url: r2Asset("landscape/sudirman 4.jpeg"),
+    },
   ],
 
   documents: [
@@ -142,6 +142,26 @@ export const sudirman: BridgeData = {
       title: "Data DWG Jembatan Sudirman",
       type: "zip",
       url: r2Asset("jembatan_sudirman.zip", "data"),
+    },
+    {
+      title: "Peta Topografi Situasi Jembatan Sudirman",
+      type: "pdf",
+      url: r2Asset("peta_topografi/Peta Topografi Situasi Jembatan Sudirman.pdf", "data"),
+    },
+    {
+      title: "Peta Kontur Jembatan Sudirman",
+      type: "pdf",
+      url: r2Asset("peta_kontur/Peta Kontur Jembatan Sudirman.pdf", "data"),
+    },
+    {
+      title: "Data Kontur Jembatan Sudirman",
+      type: "zip",
+      url: r2Asset("Kontur Sudirman.zip", "data"),
+    },
+    {
+      title: "Model 3D SketchUp Jembatan Sudirman",
+      url: r2Asset("sketchup/Jembatan Sudirman.skp", "data"),
+      type: "skp",
     },
   ],
 };

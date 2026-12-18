@@ -28,30 +28,30 @@ export const tungkak: BridgeData = {
     spans: 1,
   },
   history: [{
-      year: 2020,
-      value: 2,
-      note: "Rusak Sedang",
-    },
-    {
-      year: 2021,
-      value: 2,
-      note: "Rusak Sedang",
-    },
-    {
-      year: 2022,
-      value: 2,
-      note: "Rusak Sedang",
-    },
-    {
-      year: 2023,
-      value: 2,
-      note: "Rusak Sedang",
-    },
-    {
-      year: 2024,
-      value: 2,
-      note: "Rusak Sedang",
-    },],
+    year: 2020,
+    value: 2,
+    note: "Rusak Sedang",
+  },
+  {
+    year: 2021,
+    value: 2,
+    note: "Rusak Sedang",
+  },
+  {
+    year: 2022,
+    value: 2,
+    note: "Rusak Sedang",
+  },
+  {
+    year: 2023,
+    value: 2,
+    note: "Rusak Sedang",
+  },
+  {
+    year: 2024,
+    value: 2,
+    note: "Rusak Sedang",
+  },],
   currentCondition: {
     score: 2,
     condition: "Rusak Sedang",
@@ -110,21 +110,21 @@ export const tungkak: BridgeData = {
   },
   photos: [
     {
-    title: "Foto Jembatan Tungkak Tampak Oblique",
-    url: r2Asset("landscape/tungkak 1.JPG"),
-  },
+      title: "Foto Jembatan Tungkak Tampak Oblique",
+      url: r2Asset("landscape/tungkak 1.JPG"),
+    },
     {
-    title: "Foto Jembatan Tungkak Tampak Atas",
-    url: r2Asset("landscape/tungkak 2.jpeg"),
-  },
+      title: "Foto Jembatan Tungkak Tampak Atas",
+      url: r2Asset("landscape/tungkak 2.jpeg"),
+    },
     {
-    title: "Foto Jembatan Tungkak Tampak Samping",
-    url: r2Asset("landscape/tungkak 3.jpeg"),
-  },
+      title: "Foto Jembatan Tungkak Tampak Samping",
+      url: r2Asset("landscape/tungkak 3.jpeg"),
+    },
     {
-    title: "Foto Jembatan Tungkak Tampak Bawah",
-    url: r2Asset("landscape/tungkak 4.jpeg"),
-  },
+      title: "Foto Jembatan Tungkak Tampak Bawah",
+      url: r2Asset("landscape/tungkak 4.jpeg"),
+    },
   ],
 
   documents: [
@@ -139,19 +139,24 @@ export const tungkak: BridgeData = {
       url: r2Asset("jembatan_tungkak.zip", "data"),
     },
     {
-    title: "Peta Topografi Situasi Jembatan Tungkak",
-    type: "pdf",
-    url: r2Asset("peta_topografi/Peta Topografi Situasi Jembatan Tungkak.pdf", "data"),
-  },
+      title: "Peta Topografi Situasi Jembatan Tungkak",
+      type: "pdf",
+      url: r2Asset("peta_topografi/Peta Topografi Situasi Jembatan Tungkak.pdf", "data"),
+    },
     {
-    title: "Peta Kontur Jembatan Tungkak",
-    type: "pdf",
-    url: r2Asset("peta_kontur/Peta Kontur Jembatan Tungkak.pdf", "data"),
-  },
-  {
-    title: "Data Kontur Jembatan Tungkak",
-    type: "zip",
-    url: r2Asset("Kontur Tungkak.zip", "data"),
-  },
+      title: "Peta Kontur Jembatan Tungkak",
+      type: "pdf",
+      url: r2Asset("peta_kontur/Peta Kontur Jembatan Tungkak.pdf", "data"),
+    },
+    {
+      title: "Data Kontur Jembatan Tungkak",
+      type: "zip",
+      url: r2Asset("Kontur Tungkak.zip", "data"),
+    },
+    {
+      title: "Model 3D SketchUp Jembatan Tungkak",
+      url: r2Asset("sketchup/Jembatan Tungkak.skp", "data"),
+      type: "skp",
+    },
   ],
 };

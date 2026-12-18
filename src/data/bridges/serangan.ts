@@ -5,7 +5,7 @@ export const serangan: BridgeData = {
   id: null,
   slug: "serangan",
   name: "Jembatan Serangan",
-  
+
   identity: {
     roadNumber: "N_4002",
     roadName: "Jembatan Serangan",
@@ -27,30 +27,30 @@ export const serangan: BridgeData = {
     spans: 1,
   },
   history: [{
-      year: 2020,
-      value: 2,
-      note: "Rusak Sedang",
-    },
-    {
-      year: 2021,
-      value: 2,
-      note: "Rusak Sedang",
-    },
-    {
-      year: 2022,
-      value: 2,
-      note: "Rusak Sedang",
-    },
-    {
-      year: 2023,
-      value: 2,
-      note: "Rusak Sedang",
-    },
-    {
-      year: 2024,
-      value: 2,
-      note: "Rusak Sedang",
-    },],
+    year: 2020,
+    value: 2,
+    note: "Rusak Sedang",
+  },
+  {
+    year: 2021,
+    value: 2,
+    note: "Rusak Sedang",
+  },
+  {
+    year: 2022,
+    value: 2,
+    note: "Rusak Sedang",
+  },
+  {
+    year: 2023,
+    value: 2,
+    note: "Rusak Sedang",
+  },
+  {
+    year: 2024,
+    value: 2,
+    note: "Rusak Sedang",
+  },],
 
   currentCondition: {
     score: 2,
@@ -111,21 +111,21 @@ export const serangan: BridgeData = {
   },
   photos: [
     {
-    title: "Foto Jembatan Serangan Tampak Oblique",
-    url: r2Asset("landscape/serangan.jpg"),
-  },
+      title: "Foto Jembatan Serangan Tampak Oblique",
+      url: r2Asset("landscape/serangan.jpg"),
+    },
     {
-    title: "Foto Jembatan Serangan Tampak Bawah",
-    url: r2Asset("landscape/serangan 2.jpeg"),
-  },
+      title: "Foto Jembatan Serangan Tampak Bawah",
+      url: r2Asset("landscape/serangan 2.jpeg"),
+    },
     {
-    title: "Foto Jembatan Serangan Sisi Kiri",
-    url: r2Asset("landscape/serangan 3.jpeg"),
-  },
+      title: "Foto Jembatan Serangan Sisi Kiri",
+      url: r2Asset("landscape/serangan 3.jpeg"),
+    },
     {
-    title: "Foto Jembatan Serangan Sisi Kanan",
-    url: r2Asset("landscape/serangan4.jpeg"),
-  },
+      title: "Foto Jembatan Serangan Sisi Kanan",
+      url: r2Asset("landscape/serangan4.jpeg"),
+    },
   ],
 
   documents: [
@@ -140,19 +140,24 @@ export const serangan: BridgeData = {
       url: r2Asset("jembatan_serangan.zip", "data"),
     },
     {
-    title: "Peta Topografi Situasi Jembatan Serangan",
-    type: "pdf",
-    url: r2Asset("peta_topografi/Peta Topografi Situasi Serangan.pdf", "data"),
-  },
+      title: "Peta Topografi Situasi Jembatan Serangan",
+      type: "pdf",
+      url: r2Asset("peta_topografi/Peta Topografi Situasi Serangan.pdf", "data"),
+    },
     {
-    title: "Peta Kontur Jembatan Serangan",
-    type: "pdf",
-    url: r2Asset("peta_kontur/Peta Kontur Serangan.pdf", "data"),
-  },
-  {
-    title: "Data Kontur Jembatan Serangan",
-    type: "zip",
-    url: r2Asset("Kontur Serangan.zip", "data"),
-  },
+      title: "Peta Kontur Jembatan Serangan",
+      type: "pdf",
+      url: r2Asset("peta_kontur/Peta Kontur Serangan.pdf", "data"),
+    },
+    {
+      title: "Data Kontur Jembatan Serangan",
+      type: "zip",
+      url: r2Asset("Kontur Serangan.zip", "data"),
+    },
+    {
+      title: "Model 3D SketchUp Jembatan Serangan",
+      url: r2Asset("sketchup/Jembatan Serangan.skp", "data"),
+      type: "skp",
+    },
   ],
 };

@@ -7,73 +7,73 @@ export const pingit: BridgeData = {
   name: "Jembatan Pingit",
 
   identity: {
-    roadNumber: "N_4068",
-    roadName: "Jalan Kyai Mojo",
-    village: "Bumijo",
-    district: "Jetis",
+    roadNumber: "N_2051",
+    roadName: "Jalan Kol. Sugiyono",
+    village: "Keparakan",
+    district: "Mergangsan",
     city: "Kota Yogyakarta",
 
     // Titik tengah bounding envelope CityGML
-    latitude: -7.782694444444444,
-    longitude: 110.35716666666666,
+    latitude: -7.815547222222222,
+    longitude: 110.37466111111111,
 
-    latitudeText: `7° 46' 57.70 LS`,
-    longitudeText: `110° 21' 25.80 BT`,
+    latitudeText: `7°48'55.97" LS`,
+    longitudeText: `110°22'28.78" BT`,
 
     yearBuilt: 1981,
     operationalStatus: "Beroperasi",
     riverValue: 1,
-    riverCondition: "Baik", 
+    riverCondition: "Baik",
   },
 
   dimensions: {
-    length: 38,
-    width: 16,
+    length: 29,
+    width: 15.3,
     spans: 1,
   },
 
   history: [{
       year: 2020,
-      value: 3,
-      note: "Rusak Berat",
+      value: 2,
+      note: "Rusak Sedang",
     },
     {
       year: 2021,
-      value: 3,
-      note: "Rusak Berat",
+      value: 2,
+      note: "Rusak Sedang",
     },
     {
       year: 2022,
-      value: 3,
-      note: "Rusak Berat",
+      value: 2,
+      note: "Rusak Sedang",
     },
     {
       year: 2023,
-      value: 1,
-      note: "Rusak Ringan",
+      value: 2,
+      note: "Rusak Sedang",
     },
     {
       year: 2024,
-      value: 1,
-      note: "Rusak Ringan",
+      value: 2,
+      note: "Rusak Sedang",
     },],
 
   currentCondition: {
-    score: 1,
-    condition: "Rusak Ringan",
+    score: 2,
+    condition: "Rusak Sedang",
     stability: "Mantap",
-    handlingPlan: "Memerlukan Perbaikan Secara Rutin",
+    handlingPlan: "Memerlukan Perbaikan Berkala",
     construction: "Rangka Baja",
-    damage: ["Terdapat Pasangan Batu Keropos"],
-    recommendations: ["Perbaikan Pasangan Batu"],
+    damage: ["Struktur Baja Mulai Terjadi Korosi"],
+    recommendations: ["Pengecatan Ulang Struktur Baja"],
   },
 
   components: {
     superstructure: [
       {
         name: "Struktur Atas",
-        type: "Rangka Baja",
-        value: 0,
+        type: "Struktur Baja Komposit",
+        value: 2,
       },
       {
         name: "Sistem Lantai",
@@ -82,7 +82,7 @@ export const pingit: BridgeData = {
       },
       {
         name: "Perlengkapan (Sandaran, Railing, Pipa Cucuran)",
-        type: "Beton dan Pipa Baja",
+        type: "Beton dan Pas. Bata",
         value: 1,
       },
     ],
@@ -91,7 +91,7 @@ export const pingit: BridgeData = {
       {
         name: "Abutmen/Pilar",
         type: "Beton Bertulang",
-        value: 0,
+        value: 2,
       },
       {
         name: "Pondasi",
@@ -101,7 +101,7 @@ export const pingit: BridgeData = {
       {
         name: "Dinding Penahan",
         type: "Pasangan Batu",
-        value: 1,
+        value: 0,
       },
     ],
   },
@@ -115,20 +115,20 @@ export const pingit: BridgeData = {
 
   photos: [
     {
-    title: "Foto Jembatan Pingit 1",
-    url: r2Asset("landscape/tungkak 1.JPG"),
+    title: "Foto Jembatan Pingit Tampak Bawah",
+    url: r2Asset("landscape/pingit.png"),
   },
     {
     title: "Foto Jembatan Pingit 2",
-    url: r2Asset("landscape/tungkak 2.jpeg"),
+    url: r2Asset("landscape/pingit 2.jpeg"),
   },
     {
     title: "Foto Jembatan Pingit 3",
-    url: r2Asset("landscape/tungkak 3.jpeg"),
+    url: r2Asset("landscape/pingit 3.jpeg"),
   },
     {
     title: "Foto Jembatan Pingit 4",
-    url: r2Asset("landscape/tungkak 4.jpeg"),
+    url: r2Asset("landscape/pingit 4.jpeg"),
   },
   ],
 
@@ -141,7 +141,7 @@ export const pingit: BridgeData = {
     {
       title: "Data DWG Jembatan Pingit",
       type: "zip",
-      url: r2Asset("Jembatan Pingit.zip", "data"),
+      url: r2Asset("jembatan_pingit.zip", "data"),
     },
   ],
 };

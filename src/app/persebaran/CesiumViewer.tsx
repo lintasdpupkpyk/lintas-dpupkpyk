@@ -1095,7 +1095,7 @@ const kemantrenPalette = isOsm ? osmPalette : satellitePalette;
         cesiumRef.current = Cesium;
 
         const token =
-          process.env.NEXT_PUBLIC_CESIUM_ION_TOKEN_A ?? "";
+          process.env.NEXT_PUBLIC_CESIUM_ION_TOKEN ?? "";
 
         if (token) {
           Cesium.Ion.defaultAccessToken = token;
