@@ -245,7 +245,7 @@ function CesiumBridgeViewer({ bridge }: { bridge: BridgeData }) {
 
         cesiumModuleRef.current = CesiumRuntime;
 
-        const token = getCesiumToken("accountA");
+        const token = getCesiumToken("account");
 
         if (!token) {
           throw new Error(
