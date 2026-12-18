@@ -55,7 +55,7 @@ export default function IntegratedMap({
     }
   ).CESIUM_BASE_URL = "/cesium/";
 
-  Cesium.Ion.defaultAccessToken = getCesiumToken("account");
+  Cesium.Ion.defaultAccessToken = getCesiumToken();
 
   const activeViewer = new Cesium.Viewer(container, {
           animation: false,
