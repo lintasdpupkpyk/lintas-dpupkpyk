@@ -108,9 +108,9 @@ export const juminahan: BridgeData = {
 
   model: {
     terrainAssetId: 6247607,
-    mainAssetId: 6204253,
-    areaAssetId: 6252495,
-    riverAssetId: 6252491,
+    mainAssetId: 6247959,
+    areaAssetId: 6252473,
+    riverAssetId: 6252471,
   },
 
   photos: [
