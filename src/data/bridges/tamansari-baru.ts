@@ -105,8 +105,8 @@ export const tamansariBaru: BridgeData = {
   },
   model: {
     terrainAssetId: 6247607,
-    mainAssetId: 6194297,
-    areaAssetId: 6252101,
+    mainAssetId: 6257338,
+    areaAssetId: 6257342,
     riverAssetId: 6252097,
   },
 
