@@ -108,9 +108,9 @@ export const pingit: BridgeData = {
 
   model: {
     terrainAssetId: 6247607,
-    mainAssetId: 6204253,
-    areaAssetId: 6252495,
-    riverAssetId: 6252491,
+    mainAssetId: 6204297,
+    areaAssetId: 6252556,
+    riverAssetId: 6255987,
   },
 
   photos: [
