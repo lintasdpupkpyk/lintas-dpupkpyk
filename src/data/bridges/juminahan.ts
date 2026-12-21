@@ -7,10 +7,10 @@ export const juminahan: BridgeData = {
   name: "Jembatan Juminahan",
 
   identity: {
-    roadNumber: "N_2051",
-    roadName: "Jalan Kol. Sugiyono",
-    village: "Keparakan",
-    district: "Mergangsan",
+    roadNumber: "N_1020",
+    roadName: "Jalan Juminahan",
+    village: "Suryatmajan",
+    district: "Danurejan",
     city: "Kota Yogyakarta",
 
     // Titik tengah bounding envelope CityGML
@@ -116,20 +116,20 @@ export const juminahan: BridgeData = {
 
   photos: [
     {
-      title: "Foto Jembatan Juminahan 1",
+      title: "Foto Jembatan Juminahan Tampak Bawah",
       url: r2Asset("landscape/juminahan.png"),
     },
     {
-      title: "Foto Jembatan Juminahan 2",
-      url: r2Asset("landscape/juminahan 2.jpeg"),
+      title: "Foto Jembatan Juminahan Tampak Atas",
+      url: r2Asset("landscape/juminahan 3.JPG"),
     },
     {
-      title: "Foto Jembatan Juminahan 3",
-      url: r2Asset("landscape/juminahan 3.jpeg"),
+      title: "Foto Jembatan Juminahan Tampak Samping",
+      url: r2Asset("landscape/juminahan 2.JPG"),
     },
     {
-      title: "Foto Jembatan Juminahan 4",
-      url: r2Asset("landscape/juminahan 4.jpeg"),
+      title: "Foto Jembatan Juminahan Tampak Samping Bawah",
+      url: r2Asset("landscape/juminahan 4.jpg"),
     },
   ],
 
