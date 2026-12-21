@@ -105,6 +105,7 @@ export const tamansariBaru: BridgeData = {
   },
   model: {
     terrainAssetId: 6247607,
+    imageryAssetId: 6259895,
     mainAssetId: 6257338,
     areaAssetId: 6257342,
     riverAssetId: 6252097,
@@ -166,6 +167,11 @@ export const tamansariBaru: BridgeData = {
       title: "Model 3D SketchUp Jembatan Tamansari Baru",
       url: r2Asset("sketchup/Jembatan Tamansari Baru.skp", "data"),
       type: "skp",
+    },
+    {
+      title: "Model 3D Revit Jembatan Tamansari Baru",
+      url: r2Asset("revit/JEMBATAN SUGENG JERONI (RVT 2025).rvt", "data"),
+      type: "rvt",
     },
   ],
 
