@@ -108,6 +108,7 @@ export const juminahan: BridgeData = {
 
   model: {
     terrainAssetId: 6247607,
+    imageryAssetId: 6259856,
     mainAssetId: 6247959,
     areaAssetId: 6252473,
     riverAssetId: 6252471,
@@ -163,6 +164,10 @@ export const juminahan: BridgeData = {
       url: r2Asset("sketchup/Jembatan Juminahan.skp", "data"),
       type: "skp",
     },
-
+    {
+      title: "Model 3D Revit (.RVT) — Jembatan Juminahan",
+      url: r2Asset("revit/JEMBATAN JUMINAHAN (RVT 2025).rvt", "data"),
+      type: "rvt",
+    },
   ],
 };
