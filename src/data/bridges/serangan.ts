@@ -100,6 +100,7 @@ export const serangan: BridgeData = {
 
   model: {
     terrainAssetId: 6247607,
+    imageryAssetId: 6259885,
     mainAssetId: 6195655,
     areaAssetId: 6252596,
     riverAssetId: 6255993,
@@ -158,6 +159,11 @@ export const serangan: BridgeData = {
       title: "Model 3D SketchUp Jembatan Serangan",
       url: r2Asset("sketchup/Jembatan Serangan.skp", "data"),
       type: "skp",
+    },
+    {
+      title: "Model 3D Revit Jembatan Serangan",
+      url: r2Asset("revit/JEMBATAN SERANGAN.rvt", "data"),
+      type: "rvt",
     },
   ],
 };
