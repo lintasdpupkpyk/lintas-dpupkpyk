@@ -108,6 +108,7 @@ export const sudirman: BridgeData = {
 
   model: {
     terrainAssetId: 6247607,
+    imageryAssetId: 6259889,
     mainAssetId: 6253438,
     areaAssetId: 6265767,
     riverAssetId: 6265763,
