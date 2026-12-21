@@ -99,6 +99,7 @@ export const tungkak: BridgeData = {
   },
   model: {
     terrainAssetId: 6247607,
+    imageryAssetId: 6259897,
     mainAssetId: 6253340,
     areaAssetId: 6257230,
     riverAssetId: 6253369,
@@ -157,6 +158,11 @@ export const tungkak: BridgeData = {
       title: "Model 3D SketchUp Jembatan Tungkak",
       url: r2Asset("sketchup/Jembatan Tungkak.skp", "data"),
       type: "skp",
+    },
+    {
+      title: "Model 3D Revit Jembatan Tungkak",
+      url: r2Asset("revit/JEMBATAN TUNGKAK (RVT 2025).rvt", "data"),
+      type: "rvt",
     },
   ],
 };
