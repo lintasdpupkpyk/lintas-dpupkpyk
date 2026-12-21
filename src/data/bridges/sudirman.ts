@@ -164,5 +164,10 @@ export const sudirman: BridgeData = {
       url: r2Asset("sketchup/Jembatan Sudirman.skp", "data"),
       type: "skp",
     },
+    {
+      title: "Model 3D Revit Jembatan Sudirman",
+      url: r2Asset("revit/JEMBATAN SUDIRMAN.rvt", "data"),
+      type: "rvt",
+    },
   ],
 };
