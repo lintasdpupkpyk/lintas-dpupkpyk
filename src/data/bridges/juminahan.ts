@@ -121,11 +121,11 @@ export const juminahan: BridgeData = {
     },
     {
       title: "Foto Jembatan Juminahan Tampak Atas",
-      url: r2Asset("landscape/juminahan 3.JPG"),
+      url: r2Asset("landscape/juminahan 3.jpg"),
     },
     {
       title: "Foto Jembatan Juminahan Tampak Samping",
-      url: r2Asset("landscape/juminahan 2.JPG"),
+      url: r2Asset("landscape/juminahan 2.jpg"),
     },
     {
       title: "Foto Jembatan Juminahan Tampak Samping Bawah",
