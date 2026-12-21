@@ -171,7 +171,7 @@ export const sardjito: BridgeData = {
     {
       title: "Model 3D Revit Jembatan Sardjito",
       url: r2Asset("revit/JEMBATAN SARDJITO (RVT 2025).rvt", "data"),
-      type: "skp",
+      type: "rvt",
     },
   ],
 };
