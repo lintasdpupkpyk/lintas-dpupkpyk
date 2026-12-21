@@ -108,6 +108,7 @@ export const pingit: BridgeData = {
 
   model: {
     terrainAssetId: 6247607,
+    imageryAssetId: 6259858,
     mainAssetId: 6204297,
     areaAssetId: 6252556,
     riverAssetId: 6255987,
@@ -142,6 +143,31 @@ export const pingit: BridgeData = {
       title: "Data DWG Jembatan Pingit",
       type: "zip",
       url: r2Asset("jembatan_pingit.zip", "data"),
+    },
+    {
+      title: "Peta Topografi Situasi Jembatan Pingit",
+      type: "pdf",
+      url: r2Asset("peta_topografi/Peta Topografi Situasi Jembatan Pingit.pdf", "data"),
+    },
+    {
+      title: "Peta Kontur Jembatan Pingit",
+      type: "pdf",
+      url: r2Asset("peta_kontur/Peta Kontur Pingit.pdf", "data"),
+    },
+    {
+      title: "Data Kontur Jembatan Pingit",
+      type: "zip",
+      url: r2Asset("Kontur Pingit.zip", "data"),
+    },
+    {
+      title: "Model 3D SketchUp (.SKP) — Jembatan Pingit",
+      url: r2Asset("sketchup/Jembatan Pingit.skp", "data"),
+      type: "skp",
+    },
+    {
+      title: "Model 3D Revit (.RVT) — Jembatan Juminahan",
+      url: r2Asset("revit/JEMBATAN PINGIT.rvt", "data"),
+      type: "rvt",
     },
   ],
 };
