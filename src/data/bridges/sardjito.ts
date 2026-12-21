@@ -106,6 +106,7 @@ export const sardjito: BridgeData = {
 
   model: {
     terrainAssetId: 6247607,
+    imageryAssetId: 6259883,
     mainAssetId: 6257171,
     areaAssetId: 6251973,
     riverAssetId: 6252022,
@@ -165,6 +166,11 @@ export const sardjito: BridgeData = {
     {
       title: "Model 3D SketchUp Jembatan Sardjito",
       url: r2Asset("sketchup/Jembatan Sardjito.skp", "data"),
+      type: "skp",
+    },
+    {
+      title: "Model 3D Revit Jembatan Sardjito",
+      url: r2Asset("revit/JEMBATAN SARDJITO (RVT 2025).rvt", "data"),
       type: "skp",
     },
   ],
