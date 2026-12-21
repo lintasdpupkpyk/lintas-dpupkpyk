@@ -6656,6 +6656,29 @@ html { scroll-behavior: smooth; }
   margin-top: 8px;
   gap: 11px;
 }
+  
+.cesium-layer-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.cesium-layer-list > .cesium-control-title {
+  min-height: 30px;
+}
+
+.cesium-layer-list > .cesium-terrain-card {
+  margin-top: 0;
+  padding: 15px 12px;
+  border: 1px solid rgba(164, 194, 214, 0.18);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.035);
+}
+
+.cesium-layer-list > .cesium-layer-status {
+  margin-top: 0;
+  gap: 11px;
+}
 `}</style>
   );
 }
