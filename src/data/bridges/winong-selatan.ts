@@ -79,16 +79,26 @@ export const winongSelatan: BridgeData = {
   },
 
   photos: [
-    { title: "Foto Jembatan Winong Selatan - Atas", url: r2Asset("atas.jpg") },
-    { title: "Foto Jembatan Winong Selatan - Bawah", url: r2Asset("bawah.jpg") },
-    { title: "Foto Jembatan Winong Selatan - Kanan", url: r2Asset("kanan.jpg") },
-    { title: "Foto Jembatan Winong Selatan - Kiri", url: r2Asset("kiri.jpg") },
+    { title: "Foto Jembatan Winong Selatan Tampak Atas", url: r2Asset("atas.jpg") },
+    { title: "Foto Jembatan Winong Selatan Tampak Bawah", url: r2Asset("bawah.jpg") },
+    { title: "Foto Jembatan Winong Selatan Tampak Kanan", url: r2Asset("kanan.jpg") },
+    { title: "Foto Jembatan Winong Selatan Tampak Kiri", url: r2Asset("kiri.jpg") },
   ],
 
   documents: [
-    { title: "Dokumen Teknis Jembatan Sisi Selatan", type: "pdf", url: r2Asset("Jembatan Perintis Kemerdekaan Sisi Selatan.pdf", "data") },
-    { title: "Data DWG Jembatan Winong Selatan", type: "zip", url: r2Asset("jembatan_winong_selatan.zip", "data") },
+    { title: "Dokumen Teknis Jembatan Winong Selatan", type: "pdf", url: r2Asset("Jembatan Perintis Kemerdekaan Sisi Selatan.pdf", "data") },
     { title: "Peta Planimetris Jembatan Winong", type: "pdf", url: r2Asset("Peta Planimetris Jembatan Winong.pdf", "data") },
+    { title: "Data DWG Jembatan Winong Selatan", type: "zip", url: r2Asset("jembatan_winong_selatan.zip", "data") },
     { title: "Data Kontur Jembatan Winong", type: "zip", url: r2Asset("kontur_kemerdekaan.zip", "data") },
+    {
+      title: "Model 3D SketchUp Area Sekitar Winong Selatan",
+      url: r2Asset("sketchup/Winong Utara dan Winong Selatan.skp", "data"),
+      type: "skp",
+    },
+    {
+      title: "Model 3D Jembatan Winong Selatan",
+      url: r2Asset("revit/Winong Selatan.rvt", "data"),
+      type: "rvt",
+    },
   ],
 };

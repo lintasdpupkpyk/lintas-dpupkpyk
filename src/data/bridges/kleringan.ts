@@ -3,7 +3,7 @@ import { r2Asset } from "@/lib/assets";
 export const kleringan: BridgeData = {
   id: null,
   slug: "kleringan",
-  name: "Jembatan Kleringan (Amarta)",
+  name: "Jembatan Kleringan",
 
   identity: {
     roadNumber: "",
@@ -132,27 +132,32 @@ export const kleringan: BridgeData = {
 
   photos: [
     {
-      title: "Foto Jembatan Kleringan 1",
+      title: "Foto Jembatan Kleringan Tampak Samping",
       url: r2Asset("landscape/kleringan 1.jpg"),
     },
     {
-      title: "Foto Jembatan Kleringan 2",
+      title: "Foto Jembatan Kleringan Tampak Depan",
       url: r2Asset("landscape/kleringan 2.jpg"),
     },
     {
-      title: "Foto Jembatan Kleringan 3",
+      title: "Foto Jembatan Kleringan Tampak Bawah",
       url: r2Asset("landscape/kleringan 3.jpg"),
     },
     {
-      title: "Foto Jembatan Kleringan 4",
+      title: "Foto Jembatan Kleringan Tampak Samping Bawah",
       url: r2Asset("landscape/kleringan 4.jpg"),
     },
   ],
-documents: [
+  documents: [
     {
       title: "Dokumen Teknis Jembatan Kleringan",
       type: "pdf",
       url: r2Asset("Jembatan Kleringan.pdf", "data"),
+    },
+    {
+      title: "Peta Planimetris Jembatan Kewek dan Kleringan",
+      type: "pdf",
+      url: r2Asset("Peta Planimetris Jembatan Kewek.pdf", "data"),
     },
     {
       title: "Data DWG Jembatan Kleringan",
@@ -160,14 +165,19 @@ documents: [
       url: r2Asset("jembatan_kleringan.zip", "data"),
     },
     {
-      title: "Peta Planimetris Jembatan Kleringan",
-      type: "pdf",
-      url: r2Asset("Peta Planimetris Jembatan Kewek.pdf", "data"),
+      title: "Data Kontur Jembatan Kewek dan Kleringan",
+      type: "zip",
+      url: r2Asset("kontur_kewek.zip", "data"),
     },
-   {
-    title: "Data Kontur Jembatan Kleringan",
-    type: "zip",
-    url: r2Asset("kontur_kewek.zip", "data"),
-   },
+    {
+      title: "Model 3D Area Sekitar Kewek dan Kleringan",
+      url: r2Asset("sketchup/Kewek dan Kleringan.skp", "data"),
+      type: "skp",
+    },
+    {
+      title: "Model 3D Jembatan Kleringan",
+      url: r2Asset("revit/Kewek Utara.rvt", "data"),
+      type: "rvt",
+    },
   ],
 };

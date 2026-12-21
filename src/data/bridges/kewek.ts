@@ -21,7 +21,7 @@ export const kewek: BridgeData = {
     riverCondition: "Rusak Ringan",
   },
   dimensions: {
-    length: 19.7 ,
+    length: 19.7,
     width: 12.5,
     spans: 1,
   },
@@ -126,44 +126,54 @@ export const kewek: BridgeData = {
   },
 
   photos: [
-  {
-    title: "Foto Jembatan Kewek 1",
-    url: r2Asset("landscape/kewek 1.jpg"),
-  },
-  {
-    title: "Foto Jembatan Kewek 2",
-    url: r2Asset("landscape/kewek 2.jpg"),
-  },
-  {
-    title: "Foto Jembatan Kewek 3",
-    url: r2Asset("landscape/kewek 3.jpg"),
-  },
-  {
-    title: "Foto Jembatan Kewek 4",
-    url: r2Asset("landscape/kewek 4.jpg"),
-  },
-],
+    {
+      title: "Foto Jembatan Kewek Tampak Samping",
+      url: r2Asset("landscape/kewek 1.jpg"),
+    },
+    {
+      title: "Foto Jembatan Kewek Tampak Bawah",
+      url: r2Asset("landscape/kewek 2.jpg"),
+    },
+    {
+      title: "Foto Jembatan Kewek Tampak Depan",
+      url: r2Asset("landscape/kewek 3.jpg"),
+    },
+    {
+      title: "Foto Jembatan Kewek Tampak Bawah",
+      url: r2Asset("landscape/kewek 4.jpg"),
+    },
+  ],
 
-documents: [
-  {
-    title: "Dokumen Teknis Jembatan Kewek",
-    type: "pdf",
-    url: r2Asset("Jembatan Kewek.pdf", "data"),
-  },
-  {
-    title: "Data DWG Jembatan Kewek",
-    type: "zip",
-    url: r2Asset("jembatan_kewek.zip", "data"),
-  },
-  {
-    title: "Peta Planimetris Jembatan Kewek",
-    type: "pdf",
-    url: r2Asset("Peta Planimetris Jembatan Kewek.pdf", "data"),
-  },
-  {
-    title: "Data Kontur Jembatan Kewek",
-    type: "zip",
-    url: r2Asset("kontur_kewek.zip", "data"),
-  },
-],
+  documents: [
+    {
+      title: "Dokumen Teknis Jembatan Kewek",
+      type: "pdf",
+      url: r2Asset("Jembatan Kewek.pdf", "data"),
+    },
+    {
+      title: "Peta Planimetris Jembatan Kewek dan Kleringan",
+      type: "pdf",
+      url: r2Asset("Peta Planimetris Jembatan Kewek.pdf", "data"),
+    },
+    {
+      title: "Data DWG Jembatan Kewek",
+      type: "zip",
+      url: r2Asset("jembatan_kewek.zip", "data"),
+    },
+    {
+      title: "Data Kontur Jembatan Kewek dan Kleringan",
+      type: "zip",
+      url: r2Asset("kontur_kewek.zip", "data"),
+    },
+    {
+      title: "Model 3D Area Sekitar Kewek dan Kleringan",
+      url: r2Asset("sketchup/Kewek dan Kleringan.skp", "data"),
+      type: "skp",
+    },
+    {
+      title: "Model 3D Jembatan Kewek",
+      url: r2Asset("sketchup/Kewek Selatan.rvt", "data"),
+      type: "rvt",
+    },
+  ],
 };

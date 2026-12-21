@@ -88,9 +88,19 @@ export const winongUtara: BridgeData = {
   ],
 
   documents: [
-    { title: "Dokumen Teknis Jembatan Sisi Utara", type: "pdf", url: r2Asset("Jembatan Perintis Kemerdekaan Sisi Utara.pdf", "data") },
-    { title: "Data DWG Jembatan Winong Utara", type: "zip", url: r2Asset("jembatan_winong_utara.zip", "data") },
+    { title: "Dokumen Teknis Jembatan Winong Utara", type: "pdf", url: r2Asset("Jembatan Perintis Kemerdekaan Sisi Utara.pdf", "data") },
     { title: "Peta Planimetris Jembatan Winong", type: "pdf", url: r2Asset("Peta Planimetris Jembatan Winong.pdf", "data") },
+    { title: "Data DWG Jembatan Winong Utara", type: "zip", url: r2Asset("jembatan_winong_utara.zip", "data") },
     { title: "Data Kontur Jembatan Winong", type: "zip", url: r2Asset("kontur_kemerdekaan.zip", "data") },
+    {
+      title: "Model 3D SketchUp Area Sekitar Winong Utara",
+      url: r2Asset("sketchup/Winong Utara dan Winong Selatan.skp", "data"),
+      type: "skp",
+    },
+    {
+      title: "Model 3D Jembatan Winong Utara",
+      url: r2Asset("revit/Winong Utara.rvt", "data"),
+      type: "rvt",
+    },
   ],
 };

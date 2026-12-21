@@ -73,22 +73,17 @@ export const mujaMujuSelatan: BridgeData = {
   },
 
   photos: [
-    { title: "Foto Jembatan Muja Muju Selatan 1", url: r2Asset("landscape/mujamujuselatan 1.jpg") },
-    { title: "Foto Jembatan Muja Muju Selatan 2", url: r2Asset("landscape/mujamujuselatan 2.jpg") },
-    { title: "Foto Jembatan Muja Muju Selatan 3", url: r2Asset("landscape/mujamujuselatan 3.jpg") },
-    { title: "Foto Jembatan Muja Muju Selatan 4", url: r2Asset("landscape/mujamujuselatan 4.jpg") },
+    { title: "Foto Jembatan Muja Muju Selatan Tampak Bawah", url: r2Asset("landscape/mujamujuselatan 1.jpg") },
+    { title: "Foto Jembatan Muja Muju Selatan Tampak Samping Kanan", url: r2Asset("landscape/mujamujuselatan 2.jpg") },
+    { title: "Foto Jembatan Muja Muju Selatan Tampak Sampinng Kiri", url: r2Asset("landscape/mujamujuselatan 3.jpg") },
+    { title: "Foto Jembatan Muja Muju Selatan Tampak Samping Bawah", url: r2Asset("landscape/mujamujuselatan 4.jpg") },
   ],
 
   documents: [
     {
-      title: "Dokumen Teknis PCI Girder Jembatan Sisi Selatan",
+      title: "Dokumen Teknis Jembatan Muja Muju Selatan",
       type: "pdf",
       url: r2Asset("Jembatan PCI Muja Muju Sisi Selatan.pdf", "data")
-    },
-    {
-      title: "Data DWG PCI Girder Jembatan",
-      type: "zip",
-      url: r2Asset("jembatan_mujamuju_selatan.zip", "data")
     },
     {
       title: "Peta Planimetris Jembatan Muja-Muju",
@@ -96,9 +91,24 @@ export const mujaMujuSelatan: BridgeData = {
       url: r2Asset("Peta Planimetris Jembatan Muja-Muju.pdf", "data")
     },
     {
+      title: "Data DWG Jembatan Muja Muju Selatan",
+      type: "zip",
+      url: r2Asset("jembatan_mujamuju_selatan.zip", "data")
+    },
+    {
       title: "Data Kontur Jembatan Muja-Muju",
       type: "zip",
       url: r2Asset("kontur_mujamuju.zip", "data")
-   },
+    },
+    {
+      title: "Model 3D Area Sekitar Muja Muju Selatan",
+      url: r2Asset("sketchup/Muja Muju Utara dan Muja Muju Selatan.skp", "data"),
+      type: "skp",
+    },
+    {
+      title: "Model 3D Jembatan Muja Muju Selatan",
+      url: r2Asset("revit/Muja-Muju Selatan.rvt", "data"),
+      type: "rvt",
+    },
   ],
 };

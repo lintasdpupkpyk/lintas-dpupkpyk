@@ -98,27 +98,38 @@ export const mujaMujuUtara: BridgeData = {
   },
 
   photos: [
-    { title: "Foto Jembatan Muja Muju Utara 1", url: r2Asset("landscape/mujamujuutara 1.jpg") },
-    { title: "Foto Jembatan Muja Muju Utara 2", url: r2Asset("landscape/mujamujuutara 2.jpg") },
-    { title: "Foto Jembatan Muja Muju Utara 3", url: r2Asset("landscape/mujamujuutara 3.jpg") },
-    { title: "Foto Jembatan Muja Muju Utara 4", url: r2Asset("landscape/mujamujuutara 4.jpg") },
+    { title: "Foto Jembatan Muja Muju Utara Tampak Samping", url: r2Asset("landscape/mujamujuutara 1.jpg") },
+    { title: "Foto Jembatan Muja Muju Utara Tampak Bawah", url: r2Asset("landscape/mujamujuutara 2.jpg") },
+    { title: "Foto Jembatan Muja Muju Utara Tampak Detail Gelagar Memanjang", url: r2Asset("landscape/mujamujuutara 3.jpg") },
+    { title: "Foto Jembatan Muja Muju Utara Tampak Sambungan Rangka Baja dan Abutmen", url: r2Asset("landscape/mujamujuutara 4.jpg") },
   ],
   documents: [
     {
-      title: "Dokumen Teknis Rangka Baja Jembatan Sisi Utara",
+      title: "Dokumen Teknis Jembatan Sisi Utara",
       type: "pdf",
       url: r2Asset("Jembatan Rangka Baja Muja Muju Sisi Utara.pdf", "data") },
-    {
-      title: "Data DWG Jembatan Muja Muju Utara",
-      type: "zip",
-      url: r2Asset("jembatan_mujamuju_utara.zip", "data") },
     {
       title: "Peta Planimetris Jembatan Muja-Muju",
       type: "pdf",
       url: r2Asset("Peta Planimetris Jembatan Muja-Muju.pdf", "data") },
     {
+      title: "Data DWG Jembatan Muja Muju Utara",
+      type: "zip",
+      url: r2Asset("jembatan_mujamuju_utara.zip", "data") },
+
+    {
       title: "Data Kontur Jembatan Muja-Muju",
       type: "zip",
       url: r2Asset("kontur_mujamuju.zip", "data") },
+    {
+      title: "Model 3D Area Sekitar Muja Muju Utara",
+      url: r2Asset("sketchup/Muja Muju Utara dan Muja Muju Selatan.skp", "data"),
+      type: "skp",
+    },
+    {
+      title: "Model 3D Jembatan Muja Muju Utara",
+      url: r2Asset("revit/Muja-Muju Utara.rvt", "data"),
+      type: "rvt",
+    },
   ],
 };

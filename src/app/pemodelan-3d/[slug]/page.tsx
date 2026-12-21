@@ -755,22 +755,25 @@ function CesiumBridgeViewer({ bridge }: { bridge: BridgeData }) {
         localViewer.scene.screenSpaceCameraController.enableCollisionDetection =
           true;
 
-        // IMAGERY
-        if (bridge.model.imageryAssetId) {
-          try {
-            const imagery =
-              await CesiumRuntime.IonImageryProvider.fromAssetId(
-                bridge.model.imageryAssetId,
-              );
+      // IMAGERY OVERLAY
+      if (bridge.model.imageryAssetId) {
+        try {
+          const imagery =
+            await CesiumRuntime.IonImageryProvider.fromAssetId(
+              bridge.model.imageryAssetId,
+            );
 
-            if (cancelled) return;
+          if (cancelled) return;
 
-            localViewer.imageryLayers.removeAll();
-            localViewer.imageryLayers.addImageryProvider(imagery);
-          } catch (err) {
-            console.warn("Imagery tidak berhasil dimuat:", err);
-          }
+          localViewer.imageryLayers.addImageryProvider(imagery);
+
+        } catch (err) {
+          console.warn(
+            "Imagery overlay tidak berhasil dimuat:",
+            err
+          );
         }
+      }
 
         // MAIN BRIDGE MODEL
         if (bridge.model.mainAssetId) {
@@ -803,6 +806,31 @@ function CesiumBridgeViewer({ bridge }: { bridge: BridgeData }) {
         }
 
         if (cancelled) return;
+
+        // ADDITIONAL BRIDGE MODELS
+        if (bridge.model.additionalAssetIds?.length) {
+          for (const assetId of bridge.model.additionalAssetIds) {
+            try {
+              const additionalTileset =
+                await CesiumRuntime.Cesium3DTileset.fromIonAssetId(
+                  assetId,
+                );
+
+              if (cancelled) return;
+
+              localViewer.scene.primitives.add(additionalTileset);
+
+              console.info(
+                `Additional asset ${assetId} berhasil dimuat`,
+              );
+            } catch (err) {
+              console.error(
+                `Additional asset ${assetId} gagal dimuat:`,
+                err,
+              );
+            }
+          }
+        }
 
         // AREA MODEL
         if (bridge.model.areaAssetId) {
@@ -3265,7 +3293,7 @@ export default function BridgeDetailPage() {
                         <strong>{document.title}</strong>
                         <span>
                           {isSkp
-                            ? "File 3D SketchUp"
+                            ? "File SketchUp"
                             : `File ${document.type.toUpperCase()}`}
                         </span>
                       </div>
