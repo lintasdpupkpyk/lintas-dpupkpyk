@@ -186,7 +186,6 @@ function computeBridgeAnalytics(bridge: BridgeData, allBridges: BridgeData[]) {
           ? { label: "Risiko Sedang", color: "#fde68a", stroke: "#fbbf24", bg: "rgba(245,158,11,0.2)" }
           : { label: "Risiko Rendah", color: "#6ee7b7", stroke: "#34d399", bg: "rgba(16,185,129,0.2)" };
 
-  // Benchmarking vs semua model 3D di direktori & rata-rata kecamatan
   const cityScores = allBridges
     .map((b) => b.currentCondition.score)
     .filter((v): v is NonNullable<typeof v> => v !== null);
@@ -209,8 +208,6 @@ function computeBridgeAnalytics(bridge: BridgeData, allBridges: BridgeData[]) {
     mainScore !== null && cityScores.length
       ? Math.round((worseOrEqualCount / cityScores.length) * 100)
       : null;
-
-  // Laju penurunan (velocity) dari riwayat
   const validHist = [...bridge.history]
     .filter(
       (item): item is { year: number; value: NonNullable<BridgeData["history"][number]["value"]> } =>
@@ -474,8 +471,6 @@ function buildSmartBrief(
       text: `Usia layanan sudah mencapai ${analytics.age} tahun (dibangun ${bridge.identity.yearBuilt}) — direkomendasikan inspeksi berkala lebih ketat.`,
     });
   }
-
-  // Hitung kelengkapan arsip digital
   const checks = [
     { label: "Model 3D", ok: Boolean(bridge.model.mainAssetId) },
     { label: "Foto Lapangan", ok: bridge.photos.length > 0 },
@@ -485,23 +480,64 @@ function buildSmartBrief(
     { label: "Tahun Bangun", ok: Boolean(bridge.identity.yearBuilt) },
   ];
   const completenessPct = Math.round((checks.filter((c) => c.ok).length / checks.length) * 100);
-
-  // Proyeksi sederhana (linier) +2 tahun & +4 tahun jika tanpa penanganan
   const currentYear = new Date().getFullYear();
   const baseScore = analytics.mainScore ?? 0;
-  const annualRate = analytics.velocityPerYear !== null ? Math.max(0, analytics.velocityPerYear) : 0;
+  const historyPointsCount = bridge.history.filter((h) => h.value !== null).length;
+
+  const baseHistRate = analytics.velocityPerYear !== null ? Math.max(0, analytics.velocityPerYear) : 0;
+  const ageFactor =
+    analytics.age === null
+      ? 0.02
+      : analytics.age >= 60
+        ? 0.08
+        : analytics.age >= 40
+          ? 0.05
+          : analytics.age >= 25
+            ? 0.03
+            : 0.01;
+
+  const constructionLower = (bridge.currentCondition.construction || "").toLowerCase();
+  const materialFactor = constructionLower.includes("prategang")
+    ? 0.01
+    : constructionLower.includes("beton") || constructionLower.includes("plat")
+      ? 0.02
+      : constructionLower.includes("baja") || constructionLower.includes("rangka")
+        ? 0.03
+        : 0.02;
+
+  const compFactor =
+    analytics.severeComponents >= 2
+      ? 0.06
+      : analytics.severeComponents === 1
+        ? 0.04
+        : analytics.damagedComponents >= 2
+          ? 0.02
+          : 0;
+
+  const annualRate = Number((baseHistRate + ageFactor + materialFactor + compFactor).toFixed(3));
+  const maintainedRate = Number((annualRate * 0.35).toFixed(3));
+
   const proj2 = Math.min(5, Number((baseScore + annualRate * 2).toFixed(1)));
   const proj4 = Math.min(5, Number((baseScore + annualRate * 4).toFixed(1)));
+  const proj2Maint = Math.min(5, Number(Math.max(0, baseScore + maintainedRate * 2 - 0.15).toFixed(1)));
+  const proj4Maint = Math.min(5, Number(Math.max(0, baseScore + maintainedRate * 4 - 0.25).toFixed(1)));
+
+  const confidence =
+    historyPointsCount >= 5
+      ? { label: "Tinggi", tone: "good" as const, note: `${historyPointsCount} titik tahun riwayat tersedia.` }
+      : historyPointsCount >= 3
+        ? { label: "Sedang", tone: "warn" as const, note: `${historyPointsCount} titik tahun riwayat tersedia.` }
+        : { label: "Indikatif", tone: "danger" as const, note: `Baru ${historyPointsCount} titik tahun riwayat.` };
 
   const plainText = [
     `RINGKASAN EKSEKUTIF LINTAS — ${bridge.name}`,
     `Lokasi: ${bridge.identity.roadName || "-"}, ${bridge.identity.district}, ${bridge.identity.city}`,
     `Skor Kondisi: ${analytics.mainScore ?? "-"} / 5 (${bridge.currentCondition.condition || "-"}) | Indeks Kerentanan: ${analytics.riskScore}/100 (${analytics.riskTier.label})`,
+    `Proyeksi Multi-Faktor (${confidence.label}): +2 thn ${proj2.toFixed(1)} | +4 thn ${proj4.toFixed(1)} (Tanpa Intervensi) vs +2 thn ${proj2Maint.toFixed(1)} | +4 thn ${proj4Maint.toFixed(1)} (Dengan Pemeliharaan)`,
     `Kelengkapan Arsip Digital: ${completenessPct}%`,
     "",
     ...findings.map((f) => `- ${f.text}`),
   ].join("\n");
-
 
   return {
     findings: findings.slice(0, 4),
@@ -510,7 +546,15 @@ function buildSmartBrief(
     currentYear,
     proj2,
     proj4,
+    proj2Maint,
+    proj4Maint,
     annualRate,
+    baseHistRate,
+    ageFactor,
+    materialFactor,
+    compFactor,
+    confidence,
+    historyPointsCount,
     plainText,
   };
 }
@@ -603,19 +647,14 @@ function getWibJulianDate(
     month: "2-digit",
     day: "2-digit",
   }).formatToParts(new Date());
-
   const year = Number(parts.find((p) => p.type === "year")?.value);
   const month = Number(parts.find((p) => p.type === "month")?.value);
   const day = Number(parts.find((p) => p.type === "day")?.value);
-
   const hour = Math.floor(minutes / 60);
   const minute = minutes % 60;
-
-  // WIB = UTC + 7 jam.
   const date = new Date(
     Date.UTC(year, month - 1, day, hour - 7, minute),
   );
-
   return CesiumRuntime.JulianDate.fromDate(date);
 }
 
@@ -684,10 +723,6 @@ function CesiumBridgeViewer({ bridge }: { bridge: BridgeData }) {
   const [measurementResult, setMeasurementResult] = useState("");
   const [profileSamples, setProfileSamples] = useState<Array<{ distance: number; elevation: number }>>([]);
 
-  // =====================================================
-  // INITIALIZE CESIUM
-  // =====================================================
-
   useEffect(() => {
     let cancelled = false;
     let localViewer: Cesium.Viewer | null = null;
@@ -754,8 +789,6 @@ function CesiumBridgeViewer({ bridge }: { bridge: BridgeData }) {
         localViewer.scene.fog.enabled = true;
         localViewer.scene.screenSpaceCameraController.enableCollisionDetection =
           true;
-
-      // IMAGERY OVERLAY
       if (bridge.model.imageryAssetId) {
         try {
           const imagery =
@@ -774,8 +807,6 @@ function CesiumBridgeViewer({ bridge }: { bridge: BridgeData }) {
           );
         }
       }
-
-        // MAIN BRIDGE MODEL
         if (bridge.model.mainAssetId) {
           const mainTileset =
             await CesiumRuntime.Cesium3DTileset.fromIonAssetId(
@@ -806,8 +837,6 @@ function CesiumBridgeViewer({ bridge }: { bridge: BridgeData }) {
         }
 
         if (cancelled) return;
-
-        // ADDITIONAL BRIDGE MODELS
         if (bridge.model.additionalAssetIds?.length) {
           for (const assetId of bridge.model.additionalAssetIds) {
             try {
@@ -831,8 +860,6 @@ function CesiumBridgeViewer({ bridge }: { bridge: BridgeData }) {
             }
           }
         }
-
-        // AREA MODEL
         if (bridge.model.areaAssetId) {
           try {
             const area = await CesiumRuntime.Cesium3DTileset.fromIonAssetId(
@@ -849,7 +876,6 @@ function CesiumBridgeViewer({ bridge }: { bridge: BridgeData }) {
           }
         }
 
-        // RIVER MODEL
         if (bridge.model.riverAssetId) {
           try {
             const river = await CesiumRuntime.Cesium3DTileset.fromIonAssetId(
@@ -920,10 +946,6 @@ function CesiumBridgeViewer({ bridge }: { bridge: BridgeData }) {
     };
   }, [bridge]);
 
-  // =====================================================
-  // LAYER CONTROL
-  // =====================================================
-
   useEffect(() => {
     if (tilesetsRef.current.area) {
       tilesetsRef.current.area.show = layers.area;
@@ -933,10 +955,6 @@ function CesiumBridgeViewer({ bridge }: { bridge: BridgeData }) {
       tilesetsRef.current.river.show = layers.river;
     }
   }, [layers, loading]);
-
-  // =====================================================
-  // LIGHTING CONTROL
-  // =====================================================
 
   const applyLighting = useCallback(
     (mode: string) => {
@@ -1022,10 +1040,6 @@ function CesiumBridgeViewer({ bridge }: { bridge: BridgeData }) {
     [],
   );
 
-  // =====================================================
-  // TRANSPARENCY
-  // =====================================================
-
   useEffect(() => {
     const main = mainTilesetRef.current;
     const CesiumRuntime = cesiumModuleRef.current;
@@ -1043,18 +1057,12 @@ function CesiumBridgeViewer({ bridge }: { bridge: BridgeData }) {
     }
   }, [transparency, loading]);
 
-
-  // =====================================================
-  // CLIPPING
-  // =====================================================
-
   useEffect(() => {
     const main = mainTilesetRef.current;
     const CesiumRuntime = cesiumModuleRef.current;
 
     if (!main || !CesiumRuntime || main.isDestroyed()) return;
 
-    // Matikan clipping tanpa mengisi undefined.
     if (!clipping) {
       if (main.clippingPlanes) {
         main.clippingPlanes.enabled = false;
@@ -1062,52 +1070,68 @@ function CesiumBridgeViewer({ bridge }: { bridge: BridgeData }) {
       return;
     }
 
+    // Normal lokal berdasarkan frame ENU di pusat bounding sphere model
     const normal =
       clipAxis === "x"
         ? new CesiumRuntime.Cartesian3(1, 0, 0)
         : clipAxis === "y"
           ? new CesiumRuntime.Cartesian3(0, 1, 0)
-          : new CesiumRuntime.Cartesian3(0, 0, clipDirection === "top-down" ? -1 : 1);
+          : new CesiumRuntime.Cartesian3(
+              0,
+              0,
+              clipDirection === "top-down" ? -1 : 1,
+            );
 
-    // Buat collection baru jika belum tersedia.
-    main.clippingPlanes = new CesiumRuntime.ClippingPlaneCollection({
-      planes: [
-        new CesiumRuntime.ClippingPlane(
-          normal,
-          clipPosition,
-        ),
-      ],
-      edgeWidth: 1.5,
-      edgeColor: CesiumRuntime.Color.CYAN,
-      enabled: true,
-    });
+    // Samakan arti posisi bidang: top-down (z <= pos), bottom-up (z >= pos)
+    const distance =
+      clipAxis === "z" && clipDirection === "bottom-up"
+        ? -clipPosition
+        : clipPosition;
 
-    return () => {
-      // Tidak perlu menghapus collection saat efek berjalan ulang.
-      // Collection akan diperbarui oleh efek berikutnya.
-    };
+    // Hitung transform ENU relatif terhadap root transform tileset
+    const enuFrame = CesiumRuntime.Transforms.eastNorthUpToFixedFrame(
+      main.boundingSphere.center,
+    );
+    const invRoot = CesiumRuntime.Matrix4.inverse(
+      main.root?.transform ?? CesiumRuntime.Matrix4.IDENTITY,
+      new CesiumRuntime.Matrix4(),
+    );
+    const localModelMatrix = CesiumRuntime.Matrix4.multiply(
+      invRoot,
+      enuFrame,
+      new CesiumRuntime.Matrix4(),
+    );
+
+    if (main.clippingPlanes && !main.clippingPlanes.isDestroyed()) {
+      main.clippingPlanes.enabled = true;
+      main.clippingPlanes.modelMatrix = localModelMatrix;
+      if (main.clippingPlanes.length > 0) {
+        const plane = main.clippingPlanes.get(0);
+        plane.normal = normal;
+        plane.distance = distance;
+      } else {
+        main.clippingPlanes.add(new CesiumRuntime.ClippingPlane(normal, distance));
+      }
+    } else {
+      main.clippingPlanes = new CesiumRuntime.ClippingPlaneCollection({
+        modelMatrix: localModelMatrix,
+        planes: [new CesiumRuntime.ClippingPlane(normal, distance)],
+        edgeWidth: 1.5,
+        edgeColor: CesiumRuntime.Color.CYAN,
+        enabled: true,
+      });
+    }
   }, [clipping, clipAxis, clipPosition, clipDirection, loading]);
 
 
-  // =====================================================
-  // BLOOM
-  // =====================================================
-
   useEffect(() => {
     const viewer = viewerRef.current;
-
     if (!viewer || viewer.isDestroyed()) return;
-
     const bloomStage = viewer.scene.postProcessStages.bloom;
-
     if (bloomStage) {
       bloomStage.enabled = bloom;
     }
   }, [bloom, loading]);
-
-  // =====================================================
-  // ENVIRONMENT & TERRAIN CONTROLS
-  // =====================================================
 
   useEffect(() => {
     const viewer = viewerRef.current;
@@ -1120,18 +1144,11 @@ function CesiumBridgeViewer({ bridge }: { bridge: BridgeData }) {
     if (scene.postProcessStages.fxaa) scene.postProcessStages.fxaa.enabled = fxaaEnabled;
     if (scene.skyAtmosphere) scene.skyAtmosphere.brightnessShift = atmosphereBrightness;
   }, [terrainVisible, fogEnabled, atmosphereEnabled, shadowsEnabled, fxaaEnabled, atmosphereBrightness, loading]);
-
-  // =====================================================
-  // NAVIGATION
-  // =====================================================
-
   const resetCamera = useCallback(() => {
     const viewer = viewerRef.current;
     const main = mainTilesetRef.current;
     const CesiumRuntime = cesiumModuleRef.current;
-
     if (!viewer || viewer.isDestroyed() || !CesiumRuntime) return;
-
     if (main && !main.isDestroyed()) {
       viewer.flyTo(main, {
         duration: 1.5,
@@ -1157,16 +1174,12 @@ const setCameraView = useCallback(
   (view: "top" | "north") => {
     const viewer = viewerRef.current;
     const CesiumRuntime = cesiumModuleRef.current;
-
     if (!viewer || viewer.isDestroyed() || !CesiumRuntime) return;
-
     const main = mainTilesetRef.current;
-
     const pitch =
       view === "top"
         ? -CesiumRuntime.Math.PI_OVER_TWO
         : CesiumRuntime.Math.toRadians(-35);
-
     if (main && !main.isDestroyed()) {
       viewer.camera.flyToBoundingSphere(main.boundingSphere, {
         duration: 1.3,
@@ -1207,20 +1220,12 @@ const setCameraView = useCallback(
   function CesiumRuntimeHeight(viewer: Cesium.Viewer) {
     return Math.max(viewer.camera.positionCartographic.height || 0, 40);
   }
-
-  // =====================================================
-  // MEASUREMENT
-  // =====================================================
-
   const clearMeasurements = useCallback(() => {
     const viewer = viewerRef.current;
-
     if (!viewer || viewer.isDestroyed()) return;
-
     measurementEntitiesRef.current.forEach((entity) => {
       viewer.entities.remove(entity);
     });
-
     measurementEntitiesRef.current = [];
     measurementPointsRef.current = [];
     setMeasurementResult("");
@@ -1249,11 +1254,9 @@ const setCameraView = useCallback(
     resetCamera();
   }, [applyLighting, clearMeasurements, resetCamera]);
 
-
   useEffect(() => {
     const viewer = viewerRef.current;
     const CesiumRuntime = cesiumModuleRef.current;
-
     if (
       !viewer ||
       viewer.isDestroyed() ||
@@ -1262,20 +1265,16 @@ const setCameraView = useCallback(
     ) {
       return;
     }
-
     if (
       measurementHandlerRef.current &&
       !measurementHandlerRef.current.isDestroyed()
     ) {
       measurementHandlerRef.current.destroy();
     }
-
     measurementPointsRef.current = [];
-
     const handler = new CesiumRuntime.ScreenSpaceEventHandler(
       viewer.scene.canvas,
     );
-
     measurementHandlerRef.current = handler;
 
     const addPoint = (position: Cesium.Cartesian3) => {
@@ -1520,10 +1519,6 @@ setMeasurementResult(
     };
   }, [measurementMode, loading]);
 
-  // =====================================================
-  // FULLSCREEN
-  // =====================================================
-
   const toggleFullscreen = useCallback(async () => {
     const element = containerRef.current?.parentElement;
 
@@ -1571,15 +1566,10 @@ setMeasurementResult(
     }
   }, [bridge]);
 
-  // =====================================================
-  // USER INTERFACE
-  // =====================================================
 
     return (
     <div className="viewer-shell" data-panel-open={Boolean(activePanel)}>
       <div className="cesium-map" ref={containerRef} />
-
-      {/* FLOATING CONTROL RAIL */}
       <nav className="cesium-tool-rail" aria-label="Kontrol peta">
         {[
           { id: "layers", icon: "layers", label: "Manajer Lapisan" },
@@ -1650,7 +1640,6 @@ setMeasurementResult(
 
         {activePanel === "visual" && (
           <>
-{/* LIGHTING */}
         <div className="cesium-control-group">
           <h4>💡 Efek Pencahayaan</h4>
 
@@ -1679,78 +1668,114 @@ setMeasurementResult(
 
         {activePanel === "advanced" && (
           <>
-{/* CLIPPING */}
-        <div className="cesium-control-group">
-          <div className="cesium-control-title">
-            <h4>✂ Pemotongan Model</h4>
-            <label className="cesium-switch">
-              <input
-                type="checkbox"
-                checked={clipping}
-                onChange={(e) => setClipping(e.target.checked)}
-              />
-              <span />
-            </label>
-          </div>
+            <div className="cesium-control-group">
+              <div className="cesium-control-title">
+                <h4><i className="bi bi-scissors" aria-hidden="true" /> Pemotongan Model</h4>
+                <label className="cesium-switch">
+                  <input
+                    type="checkbox"
+                    checked={clipping}
+                    onChange={(e) => setClipping(e.target.checked)}
+                  />
+                  <span />
+                </label>
+              </div>
 
-          <div className="cesium-inline-options">
-            <label>
-              <input
-                type="radio"
-                checked={clipAxis === "x"}
-                onChange={() => setClipAxis("x")}
-              />
-              Vertikal X
-            </label>
+              <span className="cs-sub-label">Orientasi Potongan</span>
+              <div className="cs-segmented">
+                <button
+                  type="button"
+                  className={clipAxis !== "z" ? "is-active" : ""}
+                  onClick={() => {
+                    if (clipAxis === "z") setClipAxis("x");
+                  }}
+                >
+                  <i className="bi bi-layout-split" aria-hidden="true" /> Vertikal
+                </button>
+                <button
+                  type="button"
+                  className={clipAxis === "z" ? "is-active" : ""}
+                  onClick={() => setClipAxis("z")}
+                >
+                  <i className="bi bi-layers-half" aria-hidden="true" /> Horizontal
+                </button>
+              </div>
 
-            <label>
-              <input
-                type="radio"
-                checked={clipAxis === "y"}
-                onChange={() => setClipAxis("y")}
-              />
-              Vertikal Y
-            </label>
-            <label>
-              <input
-                type="radio"
-                checked={clipAxis === "z"}
-                onChange={() => setClipAxis("z")}
-              />
-              Horizontal Z
-            </label>
-          </div>
+              {clipAxis !== "z" ? (
+                <>
+                  <span className="cs-sub-label">Arah Sumbu Vertikal</span>
+                  <div className="cs-segmented">
+                    <button
+                      type="button"
+                      className={clipAxis === "x" ? "is-active" : ""}
+                      onClick={() => setClipAxis("x")}
+                    >
+                      Sumbu X
+                    </button>
+                    <button
+                      type="button"
+                      className={clipAxis === "y" ? "is-active" : ""}
+                      onClick={() => setClipAxis("y")}
+                    >
+                      Sumbu Y
+                    </button>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <span className="cs-sub-label">Arah Potongan Horizontal</span>
+                  <div className="cs-segmented">
+                    <button
+                      type="button"
+                      className={clipDirection === "top-down" ? "is-active" : ""}
+                      onClick={() => setClipDirection("top-down")}
+                    >
+                      <i className="bi bi-arrow-down-short" aria-hidden="true" /> Atas ke Bawah
+                    </button>
+                    <button
+                      type="button"
+                      className={clipDirection === "bottom-up" ? "is-active" : ""}
+                      onClick={() => setClipDirection("bottom-up")}
+                    >
+                      <i className="bi bi-arrow-up-short" aria-hidden="true" /> Bawah ke Atas
+                    </button>
+                  </div>
+                </>
+              )}
 
-          <input
-            className="cesium-range"
-            type="range"
-            min="-100"
-            max="100"
-            value={clipPosition}
-            onChange={(e) => setClipPosition(Number(e.target.value))}
-          />
-
-          {clipAxis === "z" && (
-            <div className="cesium-inline-options cesium-clip-direction">
-              <label><input type="radio" checked={clipDirection === "top-down"} onChange={() => setClipDirection("top-down")} /> Dari atas ke bawah</label>
-              <label><input type="radio" checked={clipDirection === "bottom-up"} onChange={() => setClipDirection("bottom-up")} /> Dari bawah ke atas</label>
+              <div className="cs-range-head">
+                <span>Posisi Bidang</span>
+                <strong>{clipPosition} m</strong>
+              </div>
+              <input
+                className="cesium-range"
+                type="range"
+                min="-100"
+                max="100"
+                value={clipPosition}
+                onChange={(e) => setClipPosition(Number(e.target.value))}
+              />
+              <button
+                type="button"
+                className="cs-ghost-btn"
+                onClick={() => setClipPosition(0)}
+              >
+                <i className="bi bi-arrow-counterclockwise" aria-hidden="true" /> Pusatkan Potongan (0 m)
+              </button>
             </div>
-          )}
-          <span className="cesium-hint">
-            {clipAxis === "z" ? "Bidang horizontal bergerak pada elevasi Z. Pilih arah pemotongan sesuai sisi model yang ingin dibuka." : "Bidang vertikal mengikuti sumbu X atau Y model."}
-          </span>
-        </div>
-        <div className="cesium-control-group">
-          <h4>🧰 Preset Tampilan</h4>
-          <p className="cesium-hint">Pulihkan konfigurasi visual, layer, dan kamera ke pengaturan awal.</p>
-          <button className="cesium-full-button cesium-reset-button" onClick={resetSceneSettings} type="button">↺ Pulihkan Pengaturan Awal</button>
-        </div>
+
+            <div className="cesium-control-group">
+              <h4><i className="bi bi-arrow-repeat" aria-hidden="true" /> Atur Ulang Tampilan</h4>
+              <button className="cesium-full-button cesium-reset-button" onClick={resetSceneSettings} type="button">
+                <i className="bi bi-arrow-counterclockwise" aria-hidden="true" /> Pulihkan Pengaturan Awal
+              </button>
+            </div>
           </>
         )}
 
+
         {activePanel === "visual" && (
           <>
-{/* TRANSPARENCY */}
         <div className="cesium-control-group">
           <h4>◧ Transparansi Model</h4>
 
@@ -2034,7 +2059,6 @@ setMeasurementResult(
 
         {activePanel === "camera" && (
           <>
-{/* NAVIGATION */}
         <div className="cesium-control-group">
           <h4>🧭 Navigasi Kamera</h4>
 
@@ -2061,7 +2085,6 @@ setMeasurementResult(
 
         {activePanel === "visual" && (
           <>
-{/* BLOOM */}
         <div className="cesium-control-group">
           <div className="cesium-control-title">
             <h4>✨ Bloom Effect</h4>
@@ -2084,7 +2107,6 @@ setMeasurementResult(
               <span />
             </label>
           </div>
-          <span className="cesium-hint">Menghaluskan tepi objek dan garis pada tampilan 3D. Matikan jika perangkat mengalami penurunan performa.</span>
         </div>
         <div className="cesium-control-group">
           <h4>☼ Intensitas atmosfer</h4>
@@ -2115,32 +2137,12 @@ setMeasurementResult(
               <label className="cesium-switch"><input type="checkbox" checked={shadowsEnabled} onChange={(e) => setShadowsEnabled(e.target.checked)} /><span /></label>
             </div>
           </div>
-{/* STREET VIEW */}
-        <div className="cesium-control-group">
-          <h4>🚶 Street View</h4>
-
-          <button
-            className="cesium-full-button"
-            type="button"
-            disabled={!bridge.streetView?.embedUrl}
-            onClick={() => setStreetViewOpen((value) => !value)}
-          >
-            {streetViewOpen ? "Tutup Street View" : "Buka Street View"}
-          </button>
-
-          {!bridge.streetView?.embedUrl && (
-            <span className="cesium-hint">
-              Street View belum tersedia.
-            </span>
-          )}
-        </div>
           </>
         )}
 
         {activePanel === "layers" && (
           <>
-{/* RIVER */}
-        <div className="cesium-control-group">
+        <div className="cesium-control-group cesium-layer-list">
           <div className="cesium-control-title">
             <h4>💧 Model Sungai</h4>
 
@@ -2196,7 +2198,6 @@ setMeasurementResult(
         )}
       </aside>
 
-      {/* STREET VIEW OVERLAY */}
       {streetViewOpen && bridge.streetView?.embedUrl && (
         <div className="cesium-streetview-overlay">
           <div className="cesium-streetview-header">
@@ -2219,7 +2220,6 @@ setMeasurementResult(
         </div>
       )}
 
-      {/* LOADING */}
       {loading && (
         <div className="viewer-loading">
           <div className="loading-spinner" />
@@ -2230,7 +2230,6 @@ setMeasurementResult(
         </div>
       )}
 
-      {/* ERROR */}
       {error && (
         <div className="viewer-error">
           <strong>Model 3D belum dapat ditampilkan</strong>
@@ -2388,6 +2387,53 @@ function ComponentList({
     </div>
   );
 }
+type ArchiveCategory = "ded" | "peta" | "revit" | "skp";
+
+function getArchiveCategory(doc: BridgeData["documents"][number]): ArchiveCategory {
+  const t = doc.type.toLowerCase();
+  const title = doc.title.toLowerCase();
+
+  if (t === "skp" || title.includes("sketchup")) return "skp";
+  if (t === "rvt" || title.includes("revit")) return "revit";
+  if (title.includes("peta") || title.includes("topografi") || title.includes("situasi")) {
+    return "peta";
+  }
+  return "ded";
+}
+
+const ARCHIVE_META: Record<
+  ArchiveCategory,
+  { label: string; badge: string; icon: string; subtitle: string; downloadable: boolean }
+> = {
+  ded: {
+    label: "DED & Data",
+    badge: "DED",
+    icon: "bi-file-earmark-text",
+    subtitle: "Dokumen DED / Data Teknis",
+    downloadable: false,
+  },
+  peta: {
+    label: "Peta",
+    badge: "PETA",
+    icon: "bi-map",
+    subtitle: "Peta Topografi / Kontur",
+    downloadable: false,
+  },
+  revit: {
+    label: "Revit",
+    badge: "RVT",
+    icon: "bi-buildings",
+    subtitle: "Model 3D Revit (.RVT) · Klik untuk unduh",
+    downloadable: true,
+  },
+  skp: {
+    label: "SketchUp",
+    badge: "SKP",
+    icon: "bi-box",
+    subtitle: "Model 3D SketchUp (.SKP) · Klik untuk unduh",
+    downloadable: true,
+  },
+};
 
 export default function BridgeDetailPage() {
   const params = useParams<{ slug: string }>();
@@ -2399,6 +2445,8 @@ export default function BridgeDetailPage() {
 
   const [copiedCoord, setCopiedCoord] = useState(false);
   const [copiedBrief, setCopiedBrief] = useState(false);
+
+  const [showMethod, setShowMethod] = useState(false);
   const [componentFilter, setComponentFilter] = useState<"all" | "issue" | "good">("all");
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
@@ -2432,6 +2480,17 @@ export default function BridgeDetailPage() {
       </>
     );
   }
+  const archiveCounts = bridge.documents.reduce(
+    (acc, doc) => {
+      acc[getArchiveCategory(doc)] += 1;
+      return acc;
+    },
+    { ded: 0, peta: 0, revit: 0, skp: 0 } as Record<ArchiveCategory, number>,
+  );
+  const [archiveFilter, setArchiveFilter] = useState<"all" | ArchiveCategory>("all");
+  const filteredDocuments = bridge.documents.filter((doc) =>
+    archiveFilter === "all" ? true : getArchiveCategory(doc) === archiveFilter,
+  );
   const [activeSection, setActiveSection] = useState<string>("top");
   const [showBackTop, setShowBackTop] = useState(false);
 
@@ -2931,19 +2990,61 @@ export default function BridgeDetailPage() {
                       <span>Saat ini ({smartBrief.currentYear})</span>
                       <strong>{analytics.mainScore !== null ? analytics.mainScore.toFixed(1) : "—"} / 5</strong>
                     </div>
-                    <div className="fm-row">
-                      <span>Estimasi +2 thn ({smartBrief.currentYear + 2})</span>
-                      <strong className="fm-warn">{smartBrief.proj2.toFixed(1)} / 5</strong>
+                                        <div className="fm-row">
+                      <span>+2 thn ({smartBrief.currentYear + 2})</span>
+                      <span className="fm-compare">
+                        <span className="fm-tag fm-tag-warn">
+                          Dibiarkan <b>{smartBrief.proj2.toFixed(1)}</b>
+                        </span>
+                        <span className="fm-tag fm-tag-good">
+                          Dirawat <b>{smartBrief.proj2Maint.toFixed(1)}</b>
+                        </span>
+                      </span>
                     </div>
                     <div className="fm-row">
-                      <span>Estimasi +4 thn ({smartBrief.currentYear + 4})</span>
-                      <strong className="fm-danger">{smartBrief.proj4.toFixed(1)} / 5</strong>
+                      <span>+4 thn ({smartBrief.currentYear + 4})</span>
+                      <span className="fm-compare">
+                        <span className="fm-tag fm-tag-danger">
+                          Dibiarkan <b>{smartBrief.proj4.toFixed(1)}</b>
+                        </span>
+                        <span className="fm-tag fm-tag-good">
+                          Dirawat <b>{smartBrief.proj4Maint.toFixed(1)}</b>
+                        </span>
+                      </span>
+                    </div>
+                    <div className="fm-meta-bar">
+                      <span className={`conf-pill conf-${smartBrief.confidence.tone}`}>
+                        Keyakinan: {smartBrief.confidence.label}
+                      </span>
+                      <button
+                        type="button"
+                        className="method-toggle-btn"
+                        onClick={() => setShowMethod((v) => !v)}
+                      >
+                        <i className={`bi ${showMethod ? "bi-chevron-up" : "bi-calculator"}`} aria-hidden="true" />
+                        {showMethod ? "Tutup Rumus" : "Dasar Hitung"}
+                      </button>
                     </div>
                     <small className="fm-note">
-                      Estimasi linier berdasarkan laju tren historis tanpa intervensi.
+                      Format: <b>Tanpa intervensi</b> vs <b className="fm-good">Pemeliharaan rutin</b> (skala BMS 0–5).
                     </small>
                   </div>
                 </div>
+                {showMethod && (
+                  <div className="method-drawer">
+                    <div className="method-drawer-title">
+                      <i className="bi bi-info-circle-fill" aria-hidden="true" />
+                      Rincian Laju Degradasi Multi-Faktor (+{smartBrief.annualRate.toFixed(3)} skor/thn)
+                    </div>
+                    <div className="method-grid">
+                      <div><span>Historis</span><strong>+{smartBrief.baseHistRate.toFixed(3)}</strong></div>
+                      <div><span>Usia</span><strong>+{smartBrief.ageFactor.toFixed(3)}</strong></div>
+                      <div><span>Material</span><strong>+{smartBrief.materialFactor.toFixed(3)}</strong></div>
+                      <div><span>Komponen</span><strong>+{smartBrief.compFactor.toFixed(3)}</strong></div>
+                    </div>
+                    <p>{smartBrief.confidence.note} Bersifat proyeksi indikatif skenario <em>business-as-usual</em> (belum mencakup beban LHR atau debit banjir aktual).</p>
+                  </div>
+                )}
 
                 <div className="completeness-wrap">
                   <div className="completeness-head">
@@ -3253,54 +3354,66 @@ export default function BridgeDetailPage() {
             )}
           </section>
 
-          <section className="detail-section" id="sec-arsip">
+           <section className="detail-section" id="sec-arsip">
             <div className="section-heading">
               <div>
-                <span className="section-eyebrow">ARSIP TEKNIS &amp; MODEL SKP</span>
+                <span className="section-eyebrow">ARSIP TEKNIS &amp; MODEL 3D</span>
               </div>
-              <span className="section-tag">
-                {bridge.documents.length} FILE
-              </span>
+              <div className="arsip-head-tools">
+                {bridge.documents.length > 0 && (
+                  <div className="comp-filter-pills">
+                    <button
+                      type="button"
+                      className={archiveFilter === "all" ? "active" : ""}
+                      onClick={() => setArchiveFilter("all")}
+                    >
+                      Semua ({bridge.documents.length})
+                    </button>
+                    {(["ded", "peta", "revit", "skp"] as ArchiveCategory[]).map((cat) => (
+                      <button
+                        key={cat}
+                        type="button"
+                        className={archiveFilter === cat ? "active" : ""}
+                        onClick={() => setArchiveFilter(cat)}
+                      >
+                        {ARCHIVE_META[cat].label} ({archiveCounts[cat]})
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
             </div>
 
-            {bridge.documents.length > 0 ? (
+            {filteredDocuments.length > 0 ? (
               <div className="document-grid">
-                {bridge.documents.map((document, index) => {
-                  const isSkp = document.type.toLowerCase() === "skp";
+                {filteredDocuments.map((document, index) => {
+                  const cat = getArchiveCategory(document);
+                  const meta = ARCHIVE_META[cat];
+                  const ext = document.type.toUpperCase();
                   return (
                     <a
-                      className={`document-card ${isSkp ? "document-card-skp" : ""}`}
+                      className={`document-card document-card-${cat}`}
                       href={document.url}
                       target="_blank"
                       rel="noreferrer"
-                      download={isSkp ? true : undefined}
+                      download={meta.downloadable ? true : undefined}
                       key={`${document.url}-${index}`}
                     >
-                      <div className="document-icon">
-                        {isSkp ? (
-                          <>
-                            <i className="bi bi-box" aria-hidden="true" />
-                            <span>SKP</span>
-                          </>
-                        ) : document.type === "pdf" ? (
-                          "PDF"
-                        ) : (
-                          document.type.toUpperCase()
-                        )}
+                      <div className="document-icon document-icon-cat">
+                        <i className={`bi ${meta.icon}`} aria-hidden="true" />
+                        <span>{ext}</span>
                       </div>
 
                       <div className="document-info">
                         <strong>{document.title}</strong>
                         <span>
-                          {isSkp
-                            ? "File SketchUp"
-                            : `File ${document.type.toUpperCase()}`}
+                          {meta.label} · {ext}
                         </span>
                       </div>
 
                       <span className="document-arrow">
                         <i
-                          className={`bi ${isSkp ? "bi-download" : "bi-box-arrow-up-right"}`}
+                          className={`bi ${meta.downloadable ? "bi-download" : "bi-box-arrow-up-right"}`}
                           aria-hidden="true"
                         />
                       </span>
@@ -3309,10 +3422,11 @@ export default function BridgeDetailPage() {
                 })}
               </div>
             ) : (
-              <div className="empty-panel">Dokumen teknis belum tersedia.</div>
+              <div className="empty-panel">
+                Belum ada file pada kategori ini.
+              </div>
             )}
           </section>
-
 
           {bridge.streetView?.embedUrl && (
             <section className="detail-section">
@@ -3457,7 +3571,7 @@ function BridgeStyles() {
 .panel-heading h2 {
   color: #1d3044;
 }
-/* DIGITAL TWIN GRID */
+
 .bridge-detail-page::before {
   content: "";
   position: absolute;
@@ -3482,7 +3596,6 @@ function BridgeStyles() {
   opacity: 0.65;
 }
 
-/* HOLOGRAPHIC BRIDGE STRUCTURE */
 .bridge-detail-page::after {
   content: "";
   position: absolute;
@@ -4548,10 +4661,6 @@ function BridgeStyles() {
         }
       }
 
-/* =========================================
-   LINTAS - 3D ENVIRONMENT CONTROL PANEL
-   ========================================= */
-
 .viewer-control-panel {
   position: absolute;
   z-index: 8;
@@ -4760,7 +4869,6 @@ function BridgeStyles() {
   border-radius: 10px;
 }
 
-/* Fullscreen */
 .viewer-shell:fullscreen {
   width: 100vw;
   height: 100vh;
@@ -4783,7 +4891,6 @@ function BridgeStyles() {
   right: 22px;
 }
 
-/* Responsive */
 @media (max-width: 700px) {
   .viewer-control-panel {
     top: 105px;
@@ -4810,9 +4917,6 @@ function BridgeStyles() {
   }
 }
 
-/* ==========================================
-   LINTAS GEOSPATIAL WORKSPACE CONTROLS
-   ========================================== */
 .cesium-tool-rail {
   position: absolute; z-index: 12; top: 50%; right: 16px;
   transform: translateY(-50%); display: flex; flex-direction: column;
@@ -5263,7 +5367,6 @@ function BridgeStyles() {
   padding: 6px 13px;
 }
 
-/* KPI CARDS */
 .kpi-card {
   background: linear-gradient(160deg, rgba(28, 76, 122, 0.94), rgba(18, 52, 88, 0.92));
   border: 1px solid rgba(160, 212, 245, 0.34);
@@ -5287,7 +5390,6 @@ function BridgeStyles() {
   border-color: rgba(255, 209, 102, 0.48);
 }
 
-/* PANELS, CARDS & EMPTY STATES */
 .detail-panel,
 .component-card,
 .photo-card,
@@ -5391,7 +5493,6 @@ function BridgeStyles() {
   background: linear-gradient(135deg, #061d35 0%, #082743 48%, #061b32 100%) !important;
 }
 
-/* TOOL RAIL: HIDE TOOLTIP SAAT PANEL TERBUKA + PERBAIKI TYPO BG */
 .cesium-tool-rail {
   background: linear-gradient(180deg, rgba(13, 34, 53, 0.96), rgba(5, 19, 33, 0.97));
 }
@@ -5421,9 +5522,6 @@ function BridgeStyles() {
   }
 }
 
-/* =========================================================
-   ADVANCE FEATURES: INSIGHT, QUICK-JUMP, TREND SVG, FILTER, LIGHTBOX, PRINT
-   ========================================================= */
 html { scroll-behavior: smooth; }
 .detail-section, .detail-grid { scroll-margin-top: 96px; }
 
@@ -5640,9 +5738,6 @@ html { scroll-behavior: smooth; }
   }
 }
 
-/* =========================================================
-   KPI POLISH (ZERO EMPTY COLUMNS + LARGER TYPE) & EXECUTIVE BENTO
-   ========================================================= */
 .bridge-kpis {
   display: grid !important;
   grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
@@ -5754,7 +5849,6 @@ html { scroll-behavior: smooth; }
   padding: 9px 15px !important;
 }
 
-/* EXECUTIVE ANALYSIS BENTO */
 .analysis-bento {
   display: grid;
   grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.2fr);
@@ -5937,9 +6031,6 @@ html { scroll-behavior: smooth; }
   }
 }
 
-/* =========================================================
-   SMART EXECUTIVE UPGRADE: SWITCHER, BRIEFING, GAUGE, FORECAST
-   ========================================================= */
 .switcher-group {
   display: flex;
   flex-wrap: wrap;
@@ -6167,7 +6258,7 @@ html { scroll-behavior: smooth; }
     max-width: 165px;
   }
 }
-  /* STICKY QUICK-JUMP, BACK-TO-TOP & SKETCHUP (.SKP) CARD */
+
 .quick-jump-sticky {
   position: sticky;
   top: 82px;
@@ -6245,7 +6336,326 @@ html { scroll-behavior: smooth; }
   font-size: 10px;
   font-weight: 800;
 }
+/* MULTI-FACTOR FORECAST, CONFIDENCE, METHODOLOGY & ARSIP FILTER */
+.fm-compare { display: inline-flex; align-items: center; gap: 6px; }
+.fm-compare small { color: #9ec0db; font-size: 11px; }
+.fm-good { color: #6ee7b7 !important; }
 
+.fm-meta-bar {
+  display: flex; flex-wrap: wrap; align-items: center;
+  justify-content: space-between; gap: 8px; margin-top: 2px;
+}
+
+.conf-pill {
+  display: inline-flex; align-items: center; padding: 4px 10px;
+  border-radius: 999px; font-size: 11.5px; font-weight: 800;
+}
+.conf-good { color: #6ee7b7; background: rgba(16, 185, 129, 0.18); border: 1px solid rgba(52, 211, 153, 0.4); }
+.conf-warn { color: #fde68a; background: rgba(245, 158, 11, 0.18); border: 1px solid rgba(251, 191, 36, 0.4); }
+.conf-danger { color: #fca5a5; background: rgba(239, 68, 68, 0.2); border: 1px solid rgba(248, 113, 113, 0.42); }
+
+.method-toggle-btn {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 4px 10px; border-radius: 8px;
+  border: 1px solid rgba(95, 208, 255, 0.36);
+  background: rgba(11, 35, 62, 0.85); color: #5fd0ff;
+  font-size: 11.5px; font-weight: 700; cursor: pointer;
+}
+.method-toggle-btn:hover { border-color: rgba(255, 209, 102, 0.55); color: #ffd166; }
+
+.method-drawer {
+  margin: 0 0 16px; padding: 13px 14px; border-radius: 12px;
+  background: rgba(8, 28, 52, 0.9); border: 1px solid rgba(95, 208, 255, 0.3);
+}
+.method-drawer-title {
+  display: flex; align-items: center; gap: 7px;
+  color: #5fd0ff; font-size: 12.5px; font-weight: 800; margin-bottom: 10px;
+}
+.method-grid {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px; margin-bottom: 9px;
+}
+.method-grid > div {
+  padding: 8px 9px; border-radius: 8px;
+  background: rgba(18, 52, 88, 0.85);
+  border: 1px solid rgba(160, 212, 245, 0.18);
+  text-align: center; display: flex; flex-direction: column; gap: 2px;
+}
+.method-grid span { font-size: 11px; color: #b6cde0; }
+.method-grid strong { font-size: 13.5px; color: #ffd166; font-variant-numeric: tabular-nums; }
+.method-drawer p { margin: 0; font-size: 11.5px; line-height: 1.45; color: #b6cde0; }
+
+.arsip-head-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+@media (max-width: 640px) {
+  .method-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.document-icon-cat {
+  display: flex !important;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+}
+.document-icon-cat span { font-size: 9.5px; font-weight: 800; line-height: 1; }
+
+.document-card-ded { border-color: rgba(96, 165, 250, 0.42) !important; }
+.document-card-ded .document-icon-cat { color: #93c5fd !important; border-color: rgba(96, 165, 250, 0.42) !important; }
+
+.document-card-peta { border-color: rgba(52, 211, 153, 0.44) !important; }
+.document-card-peta .document-icon-cat { color: #6ee7b7 !important; border-color: rgba(52, 211, 153, 0.44) !important; }
+
+.document-card-revit { border-color: rgba(251, 191, 36, 0.48) !important; }
+.document-card-revit .document-icon-cat { color: #fde68a !important; border-color: rgba(251, 191, 36, 0.48) !important; }
+
+.document-card-skp { border-color: rgba(95, 208, 255, 0.52) !important; }
+.document-card-skp .document-icon-cat { color: #5fd0ff !important; border-color: rgba(95, 208, 255, 0.52) !important; }
+.fm-tag {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 600;
+}
+.fm-tag b { font-size: 13px; font-variant-numeric: tabular-nums; }
+.fm-tag-warn { color: #fde68a; background: rgba(245, 158, 11, 0.16); border: 1px solid rgba(251, 191, 36, 0.38); }
+.fm-tag-danger { color: #fca5a5; background: rgba(239, 68, 68, 0.18); border: 1px solid rgba(248, 113, 113, 0.4); }
+.fm-tag-good { color: #6ee7b7; background: rgba(16, 185, 129, 0.16); border: 1px solid rgba(52, 211, 153, 0.38); }
+.cesium-control-group h4 i {
+  font-size: 14px;
+  color: #ffd166;
+}
+
+.cs-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 13px;
+  border-radius: 11px;
+  background: rgba(11, 35, 62, 0.72);
+  border: 1px solid rgba(160, 212, 245, 0.18);
+  transition: 0.15s ease;
+}
+
+.cs-toggle-row:hover {
+  border-color: rgba(160, 212, 245, 0.34);
+}
+
+.cs-toggle-row > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: #e6f0f8;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.cs-toggle-row > span i {
+  color: #5fd0ff;
+  font-size: 14px;
+}
+
+.cesium-button-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 9px !important;
+}
+
+.cesium-control-buttons {
+  display: grid !important;
+  gap: 9px !important;
+}
+
+.cesium-button-grid button,
+.cesium-control-buttons button,
+.cesium-full-button {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px !important;
+  padding: 9px 12px !important;
+  border-radius: 10px !important;
+  background: rgba(16, 48, 82, 0.85) !important;
+  border: 1px solid rgba(160, 212, 245, 0.28) !important;
+  color: #e6f0f8 !important;
+  font-size: 13px !important;
+  font-weight: 650 !important;
+  cursor: pointer;
+  transition: 0.16s ease !important;
+}
+
+.cesium-control-buttons button {
+  justify-content: flex-start;
+}
+
+.cesium-button-grid button:hover,
+.cesium-control-buttons button:hover,
+.cesium-full-button:hover {
+  background: rgba(24, 68, 112, 0.94) !important;
+  border-color: rgba(95, 208, 255, 0.55) !important;
+  color: #ffffff !important;
+}
+
+.cesium-button-grid button.is-active,
+.cesium-control-buttons button.is-active {
+  background: linear-gradient(145deg, rgba(255, 209, 102, 0.26), rgba(245, 158, 11, 0.14)) !important;
+  border-color: rgba(255, 209, 102, 0.72) !important;
+  color: #ffd166 !important;
+  box-shadow: 0 4px 16px rgba(255, 209, 102, 0.14);
+}
+
+.cesium-control-buttons button.cs-danger-btn {
+  background: rgba(127, 29, 29, 0.28) !important;
+  border-color: rgba(248, 113, 113, 0.36) !important;
+  color: #fca5a5 !important;
+}
+
+.cesium-control-buttons button.cs-danger-btn:hover {
+  background: rgba(185, 28, 28, 0.42) !important;
+  color: #ffffff !important;
+}
+
+.cesium-zoom-controls {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  gap: 9px !important;
+}
+
+.cesium-zoom-controls button {
+  justify-content: center !important;
+}
+
+.cesium-reset-button {
+  background: rgba(255, 209, 102, 0.14) !important;
+  border-color: rgba(255, 209, 102, 0.46) !important;
+  color: #ffd166 !important;
+}
+
+.cesium-reset-button:hover {
+  background: rgba(255, 209, 102, 0.24) !important;
+  color: #ffffff !important;
+}
+
+.cs-sub-label {
+  display: block;
+  margin-top: 4px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #b6cde0;
+}
+
+.cs-segmented {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+  padding: 5px;
+  border-radius: 11px;
+  background: rgba(6, 20, 38, 0.85);
+  border: 1px solid rgba(160, 212, 245, 0.22);
+}
+
+.cs-segmented button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 9px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #b6cde0;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.15s ease;
+}
+
+.cs-segmented button:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.cs-segmented button.is-active {
+  background: rgba(95, 208, 255, 0.2);
+  border-color: rgba(95, 208, 255, 0.58);
+  color: #5fd0ff;
+}
+
+.cs-range-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.cs-range-head span {
+  font-size: 12px;
+  color: #b6cde0;
+  font-weight: 600;
+}
+
+.cs-range-head strong {
+  font-size: 13px;
+  color: #ffd166;
+  font-variant-numeric: tabular-nums;
+}
+
+.cs-ghost-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 10px;
+  border-radius: 9px;
+  border: 1px dashed rgba(160, 212, 245, 0.3);
+  background: transparent;
+  color: #b6cde0;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cs-ghost-btn:hover {
+  color: #ffffff;
+  border-color: rgba(255, 209, 102, 0.55);
+}
+
+.cesium-layer-status {
+  margin-top: 4px !important;
+  padding: 12px !important;
+  gap: 9px !important;
+  background: rgba(8, 26, 48, 0.72) !important;
+  border: 1px solid rgba(160, 212, 245, 0.18) !important;
+}
+
+.cesium-layer-status span {
+  font-size: 12px !important;
+  color: #c8dcee !important;
+}
+  
+.cesium-layer-list {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.cesium-layer-list > .cesium-control-title {
+  min-height: 26px;
+}
+
+.cesium-layer-list > .cesium-terrain-card {
+  margin-top: 5px;
+  padding: 16px 12px;
+  border: 1px solid rgba(164, 194, 214, 0.18);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.035);
+}
+
+.cesium-layer-status {
+  margin-top: 8px;
+  gap: 11px;
+}
 `}</style>
   );
 }
