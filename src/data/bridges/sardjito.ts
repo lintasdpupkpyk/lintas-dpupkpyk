@@ -19,6 +19,8 @@ export const sardjito: BridgeData = {
     operationalStatus: "Beroperasi",
     riverValue: 3,
     riverCondition: "Rusak Berat",
+    lebar_trotoar: "0.78 meter",
+    guiding_block: "Tidak Ada",
   },
   dimensions: {
     length: 62,
