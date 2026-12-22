@@ -14,12 +14,14 @@ export const mujaMujuSelatan: BridgeData = {
     city: "Kota Yogyakarta",
     latitude: -7.8023167,
     longitude: 110.3975389,
-    latitudeText: `-7Â°48'8.34" LS`,
-    longitudeText: `110Â°23'51.14" BT`,
+    latitudeText: `-7°48'8.34" LS`,
+    longitudeText: `110°23'51.14" BT`,
     yearBuilt: 2019,
     operationalStatus: "Beroperasi",
     riverValue: 1,
     riverCondition: "Rusak Ringan",
+    lebar_trotoar: "1.5 meter",
+    guiding_block: "Ada",
   },
 
   dimensions: {
