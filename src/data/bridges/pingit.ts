@@ -24,6 +24,9 @@ export const pingit: BridgeData = {
     operationalStatus: "Beroperasi",
     riverValue: 0,
     riverCondition: "Baik",
+
+    lebar_trotoar: "1.3 meter",
+    guiding_block: "Tidak Ada",
   },
 
   dimensions: {
