@@ -172,7 +172,7 @@ export const kewek: BridgeData = {
     },
     {
       title: "Model 3D Jembatan Kewek",
-      url: r2Asset("sketchup/Kewek Selatan.rvt", "data"),
+      url: r2Asset("revit/Kewek Selatan.rte", "data"),
       type: "rvt",
     },
   ],
