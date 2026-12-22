@@ -20,6 +20,8 @@ export const winongSelatan: BridgeData = {
     operationalStatus: "Beroperasi",
     riverValue: 1,
     riverCondition: "Rusak Ringan",
+    lebar_trotoar: "1.16 meter",
+    guiding_block: "Tidak Ada",
   },
 
   dimensions: {
