@@ -120,19 +120,19 @@ export const pingit: BridgeData = {
   photos: [
     {
     title: "Foto Jembatan Pingit Tampak Bawah",
-    url: r2Asset("landscape/pingit.png"),
+    url: r2Asset("landscape/Pingit Tampak Samping.JPG"),
   },
     {
     title: "Foto Jembatan Pingit 2",
-    url: r2Asset("landscape/pingit 2.jpeg"),
+    url: r2Asset("landscape/Pingit Tampak Bawah.jpeg"),
   },
     {
     title: "Foto Jembatan Pingit 3",
-    url: r2Asset("landscape/pingit 3.jpeg"),
+    url: r2Asset("landscape/Pingit Rangka.jpeg"),
   },
     {
     title: "Foto Jembatan Pingit 4",
-    url: r2Asset("landscape/pingit 4.jpeg"),
+    url: r2Asset("landscape/Pingit Tampak Depan.jpeg"),
   },
   ],
 
