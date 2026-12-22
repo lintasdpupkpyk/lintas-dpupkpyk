@@ -20,7 +20,7 @@ export const mujaMujuSelatan: BridgeData = {
     operationalStatus: "Beroperasi",
     riverValue: 1,
     riverCondition: "Rusak Ringan",
-    lebar_trotoar: "1.5 meter",
+    lebar_trotoar: "1.25 meter",
     guiding_block: "Ada",
   },
 
