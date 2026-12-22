@@ -3126,6 +3126,14 @@ export default function BridgeDetailPage() {
                     {bridge.identity.longitudeText}
                   </strong>
                 </div>
+                <div>
+                  <span>Lebar Trotoar</span>
+                  <strong>{bridge.identity.lebar_trotoar || "Belum tersedia"}</strong>
+                </div>
+                <div>
+                  <span>Guiding Block</span>
+                  <strong>{bridge.identity.guiding_block || "Belum tersedia"}</strong>
+                </div>
               </div>
             </div>
 
