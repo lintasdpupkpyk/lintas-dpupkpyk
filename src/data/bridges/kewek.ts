@@ -19,6 +19,8 @@ export const kewek: BridgeData = {
     operationalStatus: "Tidak Beroperasi",
     riverValue: 1,
     riverCondition: "Rusak Ringan",
+    lebar_trotoar: "1 meter",
+    guiding_block: "Tidak Ada",
   },
   dimensions: {
     length: 19.7,
