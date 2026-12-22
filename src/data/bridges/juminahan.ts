@@ -24,6 +24,9 @@ export const juminahan: BridgeData = {
     operationalStatus: "Beroperasi",
     riverValue: 1,
     riverCondition: "Baik",
+
+    lebar_trotoar: "1 meter",
+    guiding_block: "Tidak Ada",
   },
 
   dimensions: {
