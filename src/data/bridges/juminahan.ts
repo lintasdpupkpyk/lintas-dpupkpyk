@@ -14,21 +14,21 @@ export const juminahan: BridgeData = {
     city: "Kota Yogyakarta",
 
     // Titik tengah bounding envelope CityGML
-    latitude: -7.815547222222222,
-    longitude: 110.37466111111111,
+    latitude: -7.796741666666667,
+    longitude: 110.3701111111111,
 
-    latitudeText: `7°48'55.97" LS`,
-    longitudeText: `110°22'28.78" BT`,
+    latitudeText: `7°47'48.27" LS`,
+    longitudeText: `110°22'12.40" BT`,
 
-    yearBuilt: 1981,
+    yearBuilt: 1989,
     operationalStatus: "Beroperasi",
     riverValue: 1,
     riverCondition: "Baik",
   },
 
   dimensions: {
-    length: 29,
-    width: 15.3,
+    length: 41,
+    width: 9.4,
     spans: 1,
   },
 
@@ -63,9 +63,9 @@ export const juminahan: BridgeData = {
     condition: "Rusak Sedang",
     stability: "Mantap",
     handlingPlan: "Memerlukan Perbaikan Berkala",
-    construction: "Rangka Baja",
-    damage: ["Struktur Baja Mulai Terjadi Korosi"],
-    recommendations: ["Pengecatan Ulang Struktur Baja"],
+    construction: "Struktur Baja Komposit",
+    damage: ["Terjadi Korosi Beberapa bagian Gelagar Baja"],
+    recommendations: ["Melakukan Pengecatan Gelagar Baja Dengan Cat Antikarat"],
   },
 
   components: {
@@ -82,7 +82,7 @@ export const juminahan: BridgeData = {
       },
       {
         name: "Perlengkapan (Sandaran, Railing, Pipa Cucuran)",
-        type: "Beton dan Pas. Bata",
+        type: "Pipa Baja",
         value: 1,
       },
     ],
@@ -91,7 +91,7 @@ export const juminahan: BridgeData = {
       {
         name: "Abutmen/Pilar",
         type: "Beton Bertulang",
-        value: 2,
+        value: 1,
       },
       {
         name: "Pondasi",
