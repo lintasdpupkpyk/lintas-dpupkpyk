@@ -20,6 +20,8 @@ export const tamansariBaru: BridgeData = {
     operationalStatus: "Beroperasi",
     riverValue: 0,
     riverCondition: "Baik",
+    lebar_trotoar: "0.98 meter",
+    guiding_block: "Tidak Ada",
   },
   dimensions: {
     length: 51,
