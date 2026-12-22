@@ -7,73 +7,73 @@ export const pingit: BridgeData = {
   name: "Jembatan Pingit",
 
   identity: {
-    roadNumber: "N_2051",
-    roadName: "Jalan Kol. Sugiyono",
-    village: "Keparakan",
-    district: "Mergangsan",
+    roadNumber: "N_4068",
+    roadName: "Jalan Kyai Mojo",
+    village: "Bumijo",
+    district: "Jetis",
     city: "Kota Yogyakarta",
 
     // Titik tengah bounding envelope CityGML
-    latitude: -7.815547222222222,
-    longitude: 110.37466111111111,
+    latitude: -7.782694444444444,
+    longitude: 110.35716666666666,
 
-    latitudeText: `7°48'55.97" LS`,
-    longitudeText: `110°22'28.78" BT`,
+    latitudeText: `7°46'57.70" LS`,
+    longitudeText: `110°21'25.80" BT`,
 
-    yearBuilt: 1981,
+    yearBuilt: -,
     operationalStatus: "Beroperasi",
-    riverValue: 1,
+    riverValue: 0,
     riverCondition: "Baik",
   },
 
   dimensions: {
-    length: 29,
-    width: 15.3,
+    length: 38,
+    width: 16,
     spans: 1,
   },
 
   history: [{
       year: 2020,
-      value: 2,
-      note: "Rusak Sedang",
+      value: 3,
+      note: "Rusak Berat",
     },
     {
       year: 2021,
-      value: 2,
-      note: "Rusak Sedang",
+      value: 3,
+      note: "Rusak Berat",
     },
     {
       year: 2022,
-      value: 2,
-      note: "Rusak Sedang",
+      value: 3,
+      note: "Rusak Berat",
     },
     {
       year: 2023,
-      value: 2,
-      note: "Rusak Sedang",
+      value: 1,
+      note: "Rusak Ringan",
     },
     {
       year: 2024,
-      value: 2,
-      note: "Rusak Sedang",
+      value: 1,
+      note: "Rusak Ringan",
     },],
 
   currentCondition: {
-    score: 2,
-    condition: "Rusak Sedang",
+    score: 1,
+    condition: "Rusak Ringan",
     stability: "Mantap",
-    handlingPlan: "Memerlukan Perbaikan Berkala",
+    handlingPlan: "Memerlukan Perbaikan Secara Rutin",
     construction: "Rangka Baja",
-    damage: ["Struktur Baja Mulai Terjadi Korosi"],
-    recommendations: ["Pengecatan Ulang Struktur Baja"],
+    damage: ["Perbaikan Pasangan Batu"],
+    recommendations: ["Terdapat Pasangan Batu Keropos"],
   },
 
   components: {
     superstructure: [
       {
         name: "Struktur Atas",
-        type: "Struktur Baja Komposit",
-        value: 2,
+        type: "Rangka Baja",
+        value: 0,
       },
       {
         name: "Sistem Lantai",
@@ -82,7 +82,7 @@ export const pingit: BridgeData = {
       },
       {
         name: "Perlengkapan (Sandaran, Railing, Pipa Cucuran)",
-        type: "Beton dan Pas. Bata",
+        type: "Beton dan Pipa Baja",
         value: 1,
       },
     ],
@@ -91,7 +91,7 @@ export const pingit: BridgeData = {
       {
         name: "Abutmen/Pilar",
         type: "Beton Bertulang",
-        value: 2,
+        value: 0,
       },
       {
         name: "Pondasi",
@@ -101,7 +101,7 @@ export const pingit: BridgeData = {
       {
         name: "Dinding Penahan",
         type: "Pasangan Batu",
-        value: 0,
+        value: 1,
       },
     ],
   },
