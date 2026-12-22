@@ -14,7 +14,7 @@ export interface BridgeComponent {
 
 export interface BridgeDocument {
   title: string;
-  type: "pdf" | "skp" | "dwg" | "rvt" | "zip" | "other";
+  type: "pdf" | "skp" | "dwg" | "rvt" | "rte" | "zip" | "other";
   url: string;
 }
 
