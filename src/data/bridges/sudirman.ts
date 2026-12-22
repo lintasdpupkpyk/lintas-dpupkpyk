@@ -24,6 +24,9 @@ export const sudirman: BridgeData = {
     operationalStatus: "Beroperasi",
     riverValue: 1,
     riverCondition: "Baik",
+
+    lebar_trotoar: "1.8 meter",
+    guiding_block: "Ada",
   },
 
   dimensions: {
