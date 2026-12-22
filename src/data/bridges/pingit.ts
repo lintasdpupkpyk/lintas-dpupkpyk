@@ -20,7 +20,7 @@ export const pingit: BridgeData = {
     latitudeText: `7°46'57.70" LS`,
     longitudeText: `110°21'25.80" BT`,
 
-    yearBuilt: -,
+    yearBuilt: null,
     operationalStatus: "Beroperasi",
     riverValue: 0,
     riverCondition: "Baik",
