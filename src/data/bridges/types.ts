@@ -53,6 +53,9 @@ export interface BridgeData {
     operationalStatus: string;
     riverValue: number | null;
     riverCondition: string;
+
+    lebar_trotoar?: string | null;
+    guiding_block?: string | null;
   };
 
   dimensions: {
