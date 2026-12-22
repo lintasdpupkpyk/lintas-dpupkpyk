@@ -20,6 +20,8 @@ export const serangan: BridgeData = {
     operationalStatus: "Beroperasi",
     riverValue: 2,
     riverCondition: "Rusak Sedang",
+    lebar_trotoar: "1.68 meter",
+    guiding_block: "Ada",
   },
   dimensions: {
     length: 32.5,
