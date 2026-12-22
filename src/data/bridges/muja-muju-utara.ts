@@ -20,6 +20,8 @@ export const mujaMujuUtara: BridgeData = {
     operationalStatus: "Beroperasi",
     riverValue: 1,
     riverCondition: "Rusak Ringan",
+    lebar_trotoar: "Tidak Ada",
+    guiding_block: "Tidak Ada",
   },
 
   dimensions: {
