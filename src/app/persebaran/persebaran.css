@@ -81,7 +81,7 @@
   padding: 3px 6px;
   border-radius: 5px;
   background: rgba(255,255,255,.78);
-  font-size: 9px;
+  font-size: 12px;
 }
 
 /* Loading Cesium */
@@ -111,11 +111,6 @@
 
 @keyframes lintas-spin { to { transform: rotate(360deg); } }
 
-
-/* ==========================================
-   LINTAS — FLOATING CONTROL RAIL
-   Consistent with 3D Modeling Workspace
-   ========================================== */
 
 .lintas-rail {
   position: absolute;
@@ -273,25 +268,6 @@
   transform: translate(0, -50%);
 }
 
-
-.lintas-feature-panel {
-  position: absolute;
-  z-index: 32;
-  top: var(--lintas-header-clearance);
-  bottom: var(--lintas-panel-bottom);
-  left: 96px;
-  width: min(390px, calc(100vw - 125px));
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  border: 1px solid rgba(255,255,255,.86);
-  border-radius: 18px;
-  background: var(--lintas-panel);
-  box-shadow: var(--lintas-shadow);
-  backdrop-filter: blur(18px);
-  animation: lintas-panel-in .2s ease-out;
-}
-
 @keyframes lintas-panel-in {
   from { opacity: 0; transform: translateX(-8px); }
   to { opacity: 1; transform: translateX(0); }
@@ -306,12 +282,330 @@
     radial-gradient(circle at 100% 0, rgba(23,132,180,.10), transparent 42%),
     linear-gradient(135deg, #fff, #f7fafc);
 }
+.lintas-feature-panel {
+  position: absolute;
+  z-index: 32;
+  top: var(--lintas-header-clearance);
+  left: 96px;
+  bottom: auto;
+  height: auto;
+  max-height: calc(100dvh - var(--lintas-header-clearance) - var(--lintas-panel-bottom));
+  width: min(390px, calc(100vw - 125px));
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,.86);
+  border-radius: 18px;
+  background: var(--lintas-panel);
+  box-shadow: var(--lintas-shadow);
+  backdrop-filter: blur(18px);
+}
+
+.lintas-inspector {
+  position: absolute;
+  z-index: 34;
+  top: var(--lintas-header-clearance);
+  right: 24px;
+  bottom: auto;
+  height: auto;
+  max-height: calc(100dvh - var(--lintas-header-clearance) - var(--lintas-panel-bottom));
+  width: min(350px, calc(100vw - 96px));
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 16px;
+  gap: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.98);
+  box-shadow: var(--lintas-shadow);
+  backdrop-filter: blur(18px);
+}
+
+.lintas-inspector-head {
+  position: relative;
+  flex: 0 0 auto;
+  padding-right: 34px;
+}
+
+.lintas-inspector-eyebrow {
+  display: block;
+  color: #1474a0;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.lintas-inspector-head h2 {
+  margin: 6px 0 2px;
+  color: #173b55;
+  font-size: 18px;
+  line-height: 1.25;
+  font-weight: 800;
+}
+
+.lintas-inspector-head p {
+  margin: 0;
+  color: #7c8d9a;
+  font-size: 12px;
+}
+
+.lintas-inspector-media {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.lintas-inspector-photo-btn {
+  position: relative;
+  width: 100%;
+  height: 132px;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #edf2f5;
+  cursor: pointer;
+}
+
+.lintas-inspector-photo-btn img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.lintas-inspector-photo-btn span {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: rgba(8, 43, 70, 0.78);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.lintas-inspector-photo-empty {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #f3f6f8;
+  color: #7c8d9a;
+  font-size: 12px;
+  text-align: center;
+}
+
+.lintas-inspector-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.lintas-inspector-badges span {
+  padding: 4px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  background: #eef4f7;
+  color: #244a64;
+}
+
+.lintas-inspector-badges .badge-3d.ready {
+  background: #e6f6ee;
+  color: #147a52;
+}
+
+.lintas-inspector-tabs {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.lintas-inspector-tabs button {
+  padding: 7px 6px;
+  border: 1px solid #e2eaf0;
+  border-radius: 9px;
+  background: #f8fafc;
+  color: #5b7384;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.lintas-inspector-tabs button.active {
+  border-color: var(--lintas-navy);
+  background: var(--lintas-navy);
+  color: #fff;
+}
+
+.lintas-inspector-body {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.lintas-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.lintas-meta-grid > div {
+  padding: 9px 10px;
+  border: 1px solid #e9eef2;
+  border-radius: 10px;
+  background: #fbfcfd;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.lintas-meta-grid small {
+  color: #8a99a6;
+  font-size: 11px;
+}
+
+.lintas-meta-grid strong {
+  color: #1f425a;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.lintas-inspector-actions {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.lintas-inspector-actions .btn-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.lintas-inspector-actions button,
+.lintas-inspector-actions .btn-link {
+  appearance: none;
+  width: 100%;
+  min-height: 36px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid #d5e2eb;
+  background: #f4f8fb;
+  color: #123650;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.lintas-inspector-actions .btn-primary {
+  border: 0;
+  background: linear-gradient(100deg, #0b5d91, #147eaf);
+  color: #fff;
+}
+
+.lintas-inspector-actions .btn-link {
+  background: transparent;
+  border-style: dashed;
+  color: #0b6596;
+}
+
+/* Tab Wilayah (daftar jembatan pembanding) */
+.lintas-peer-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.lintas-peer-item {
+  appearance: none;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid #e2eaf0;
+  border-radius: 11px;
+  background: #f9fbfd;
+  color: #173b55;
+  text-align: left;
+  cursor: pointer;
+  transition: 0.15s ease;
+}
+
+.lintas-peer-item:hover {
+  border-color: #b7d4e6;
+  background: #eef6fb;
+}
+
+.lintas-peer-item strong {
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.lintas-peer-item span {
+  flex-shrink: 0;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: #e8eff4;
+  color: #355870;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+/* Tab Teknis */
+.lintas-tech-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+}
+
+.lintas-tech-list > div {
+  padding: 10px 12px;
+  border: 1px solid #e6edf2;
+  border-radius: 10px;
+  background: #fbfcfd;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.lintas-tech-list dt {
+  color: #7c8d9a;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.lintas-tech-list dd {
+  margin: 0;
+  color: #173b55;
+  font-size: 12px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.lintas-feature-content,
+.lintas-inspector-body {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
 
 .lintas-eyebrow {
   display: block;
   margin-bottom: 7px;
   color: var(--lintas-blue);
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 800;
   letter-spacing: 1.2px;
 }
@@ -328,7 +622,7 @@
 .lintas-feature-head p {
   margin: 6px 28px 0 0;
   color: #7c8e9b;
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.55;
 }
 
@@ -350,7 +644,6 @@
 }
 
 .lintas-panel-close:hover,
-.lintas-inspector-heading button:hover,
 .lintas-kelurahan-summary-head button:hover {
   border-color: #c7d8e3;
   background: #edf5f9;
@@ -408,7 +701,7 @@
 
 .lintas-overview-grid span {
   color: #82919d;
-  font-size: 9px;
+  font-size: 12px;
   line-height: 1.35;
   font-weight: 700;
 }
@@ -436,11 +729,11 @@
   gap: 10px;
   margin-bottom: 6px;
   color: #61798a;
-  font-size: 10px;
+  font-size: 12px;
 }
 .lintas-analytics-row b {
   color: #244b65;
-  font-size: 10px;
+  font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
 .lintas-bar-track {
@@ -469,7 +762,7 @@
   border-radius: 10px;
   background: #f3faf6;
   color: #477260;
-  font-size: 9px;
+  font-size: 12px;
 }
 .lintas-data-note b { width: 100%; padding-left: 14px; color: #739082; font-size: 12px; font-weight: 600; }
 .lintas-live-dot {
@@ -507,7 +800,7 @@
   background: transparent;
   color: #28465b;
   font: inherit;
-  font-size: 10px;
+  font-size: 12px;
 }
 .lintas-search-box input::placeholder { color: #9aa9b4; }
 .lintas-search-box button {
@@ -530,7 +823,7 @@
   border-radius: 7px;
   background: #f8fafc;
   color: #687f8f;
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 700;
   cursor: pointer;
   transition: .15s ease;
@@ -552,7 +845,7 @@
   border-top: 1px solid #edf1f4;
   border-bottom: 1px solid #edf1f4;
 }
-.lintas-list-toolbar strong { color: #34576e; font-size: 9px; font-weight: 800; }
+.lintas-list-toolbar strong { color: #34576e; font-size: 12px; font-weight: 800; }
 .lintas-list-toolbar > div { display: flex; align-items: center; gap: 6px; }
 .lintas-list-toolbar select {
   height: 28px;
@@ -562,7 +855,7 @@
   border-radius: 7px;
   background: #fff;
   color: #526d81;
-  font-size: 9px;
+  font-size: 12px;
   outline: none;
 }
 .lintas-list-toolbar button {
@@ -589,8 +882,8 @@
   background: #fff6f4;
   color: #a13d32;
 }
-.lintas-error-box b { font-size: 10px; }
-.lintas-error-box span { overflow-wrap: anywhere; font-size: 9px; line-height: 1.5; }
+.lintas-error-box b { font-size: 12px; }
+.lintas-error-box span { overflow-wrap: anywhere; font-size: 12px; line-height: 1.5; }
 .lintas-error-box button {
   align-self: flex-start;
   padding: 7px 11px;
@@ -598,7 +891,7 @@
   border-radius: 6px;
   background: #a13d32;
   color: #fff;
-  font-size: 9px;
+  font-size: 12px;
   cursor: pointer;
 }
 
@@ -660,7 +953,7 @@
   width: 100%;
   overflow: hidden;
   color: #21435d;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 800;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -706,7 +999,7 @@
 .lintas-empty {
   padding: 28px 18px;
   color: #8796a3;
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.6;
   text-align: center;
 }
@@ -754,7 +1047,7 @@
     repeating-linear-gradient(0deg, #e8eee9 0 8px, #d9e4df 8px 10px);
 }
 .lintas-layer-choice > span:nth-child(2) { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 4px; }
-.lintas-layer-choice b { color: #31536a; font-size: 10px; }
+.lintas-layer-choice b { color: #31536a; font-size: 12px; }
 .lintas-layer-choice small { color: #8796a3; font-size: 12px; }
 .lintas-layer-choice i { color: #1681ae; font-size: 15px; font-style: normal; }
 .lintas-layer-status {
@@ -767,7 +1060,7 @@
 .lintas-layer-dot { width: 9px; height: 9px; flex: 0 0 9px; border-radius: 50%; background: #1985b2; box-shadow: 0 0 0 4px #e9f4f8; }
 .lintas-layer-dot.area { background: #e4a91b; box-shadow: 0 0 0 4px #fbf4df; }
 .lintas-layer-status > div { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 3px; }
-.lintas-layer-status b { color: #34576e; font-size: 9px; }
+.lintas-layer-status b { color: #34576e; font-size: 12px; }
 .lintas-layer-status small { color: #8a99a6; font-size: 12px; }
 .lintas-layer-status em { color: #25845b; font-size: 12px; font-style: normal; font-weight: 800; }
 .lintas-panel-hint {
@@ -777,7 +1070,7 @@
   border-radius: 0 8px 8px 0;
   background: #fbf8ee;
   color: #887b54;
-  font-size: 9px;
+  font-size: 12px;
   line-height: 1.6;
 }
 
@@ -797,7 +1090,7 @@
   line-height: 1;
   font-weight: 800;
 }
-.lintas-model-summary span { color: #6d8493; font-size: 9px; line-height: 1.4; font-weight: 700; }
+.lintas-model-summary span { color: #6d8493; font-size: 12px; line-height: 1.4; font-weight: 700; }
 .lintas-model-list { margin-top: 12px; display: flex; flex-direction: column; gap: 7px; }
 .lintas-model-item {
   min-width: 0;
@@ -821,7 +1114,7 @@
   font-size: 17px;
 }
 .lintas-model-item > div:nth-child(2) { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 3px; }
-.lintas-model-item b { overflow: hidden; color: #31536a; font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
+.lintas-model-item b { overflow: hidden; color: #31536a; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
 .lintas-model-item small { overflow: hidden; color: #8796a3; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
 .lintas-model-item span { color: #26835b; font-size: 12px; font-weight: 700; }
 .lintas-model-item button {
@@ -856,7 +1149,7 @@
   border-bottom: 1px solid #edf1f4;
 }
 .lintas-setting-row > div { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
-.lintas-setting-row b { color: #34576e; font-size: 9px; }
+.lintas-setting-row b { color: #34576e; font-size: 12px; }
 .lintas-setting-row small { color: #8a99a6; font-size: 12px; }
 .lintas-setting-row button {
   flex: 0 0 auto;
@@ -880,36 +1173,8 @@
   background: #f9fbfc;
 }
 .lintas-system-card span { margin-top: 5px; color: #8b9aa5; font-size: 12px; }
-.lintas-system-card b { color: #3b5c71; font-size: 9px; }
+.lintas-system-card b { color: #3b5c71; font-size: 12px; }
 
-/* Inspector drawer on the right */
-.lintas-inspector {
-  position: absolute;
-  z-index: 34;
-  top: var(--lintas-header-clearance);
-  right: 76px;
-  bottom: var(--lintas-panel-bottom);
-  width: min(320px, calc(100vw - 120px));
-  overflow-y: auto;
-  padding: 16px;
-  border: 1px solid rgba(255,255,255,.9);
-  border-radius: 17px;
-  background: rgba(255,255,255,.97);
-  box-shadow: var(--lintas-shadow);
-  backdrop-filter: blur(18px);
-  animation: lintas-inspector-in .2s ease-out;
-}
-@keyframes lintas-inspector-in {
-  from { opacity: 0; transform: translateX(9px); }
-  to { opacity: 1; transform: translateX(0); }
-}
-.lintas-inspector-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-.lintas-inspector-heading span { color: #1474a0; font-size: 12px; font-weight: 800; letter-spacing: 1px; }
 .lintas-inspector-heading button,
 .lintas-kelurahan-summary-head button {
   width: 27px;
@@ -923,48 +1188,6 @@
   font-size: 18px;
   cursor: pointer;
 }
-.lintas-inspector h2 { margin: 12px 0 4px; color: #173b55; font-size: 17px; line-height: 1.3; font-weight: 800; }
-.lintas-inspector > p { margin: 0 0 13px; color: #82919e; font-size: 9px; }
-.lintas-inspector-photo {
-  width: 100%;
-  max-height: 155px;
-  display: block;
-  margin: 0 0 13px;
-  border-radius: 10px;
-  object-fit: cover;
-  background: #edf2f5;
-}
-.lintas-inspector-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 7px;
-}
-.lintas-inspector-grid > div {
-  min-width: 0;
-  padding: 9px;
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  border: 1px solid #e9eef2;
-  border-radius: 8px;
-  background: #fbfcfd;
-}
-.lintas-inspector-grid span { color: #8a99a6; font-size: 12px; }
-.lintas-inspector-grid strong { overflow-wrap: anywhere; color: #34566e; font-size: 9px; line-height: 1.4; }
-.lintas-inspector-load {
-  width: 100%;
-  margin-top: 13px;
-  padding: 11px;
-  border: 0;
-  border-radius: 9px;
-  background: linear-gradient(100deg, #0b5d91, #147eaf);
-  color: #fff;
-  font-size: 9px;
-  font-weight: 800;
-  cursor: pointer;
-}
-.lintas-inspector-load:hover:not(:disabled) { filter: brightness(1.06); }
-.lintas-inspector-load:disabled { background: #e7edf1; color: #91a0aa; cursor: not-allowed; }
 
 .lintas-kelurahan-summary {
   position: absolute;
@@ -987,10 +1210,10 @@
 .lintas-kelurahan-summary-head span { color: #8999a5; font-size: 12px; }
 .lintas-kelurahan-total { margin: 11px 0; padding: 10px; display: flex; align-items: baseline; gap: 8px; border-radius: 9px; background: #eef6fa; }
 .lintas-kelurahan-total strong { color: #0b6596; font-size: 22px; }
-.lintas-kelurahan-total span { color: #6f8796; font-size: 9px; font-weight: 700; }
+.lintas-kelurahan-total span { color: #6f8796; font-size: 12px; font-weight: 700; }
 .lintas-kelurahan-breakdown { display: flex; flex-direction: column; gap: 7px; }
 .lintas-kelurahan-breakdown > div { display: flex; justify-content: space-between; gap: 8px; color: #718594; font-size: 12px; }
-.lintas-kelurahan-breakdown strong { color: #34566e; font-size: 9px; }
+.lintas-kelurahan-breakdown strong { color: #34566e; font-size: 12px; }
 
 /* Map metadata */
 .lintas-map-bottom {
@@ -1160,7 +1383,7 @@
   background: #fff;
   color: #475569;
   cursor: pointer;
-  font-size: 12px;
+  font-size: 15px;
   transition: 0.2s ease;
 }
 
@@ -1228,7 +1451,7 @@
 
 .lintas-layer-toggle-info small {
   color: #94a3b8;
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .lintas-layer-toggle input {
@@ -1288,7 +1511,7 @@
 
 .lintas-analysis-action small {
   color: #94a3b8;
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.5;
 }
 
@@ -1317,7 +1540,7 @@
 
 .lintas-analysis-planned span {
   color: #94a3b8;
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.5;
 }
 
@@ -1327,7 +1550,7 @@
   border-radius: 5px;
   background: #f1f5f9;
   color: #64748b;
-  font-size: 9px;
+  font-size: 12px;
 }
 
 .lintas-info-guide {
@@ -1495,6 +1718,81 @@
 .lintas-profile-chart small {
   display: block;
   margin-top: 8px;
-  font-size: 10px;
+  font-size: 12px;
   opacity: 0.65;
+}
+
+.lintas-info-panel {
+  display: flex;
+  flex-direction: column;
+}
+
+.lintas-legend-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.lintas-legend-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 9px;
+  border: 1px solid #e6edf2;
+  border-radius: 9px;
+  background: #fbfcfd;
+  font-size: 11px;
+  font-weight: 600;
+  color: #244a64;
+}
+
+.lintas-legend-chip i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex: 0 0 9px;
+}
+
+.lintas-completeness-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.lintas-completeness-row > div {
+  padding: 9px 8px;
+  border: 1px solid #e6edf2;
+  border-radius: 10px;
+  background: #f9fbfc;
+  text-align: center;
+}
+
+.lintas-completeness-row b {
+  display: block;
+  color: #0b527e;
+  font-size: 14px;
+}
+
+.lintas-completeness-row small {
+  color: #7c8d9a;
+  font-size: 12px;
+}
+
+.lintas-info-guide {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.lintas-info-guide p {
+  margin: 0;
+  padding: 9px 11px;
+  border: 1px solid #e6edf2;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.lintas-info-footer {
+  margin-top: auto;
+  padding-top: 12px;
 }

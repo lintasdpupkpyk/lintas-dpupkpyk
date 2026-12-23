@@ -10,6 +10,7 @@ import {
   getBridgeOperationalStatus,
   hasBridge3DModel,
 } from "./bridgeAssets";
+import BridgeInspectorDrawer from "./BridgeInspectorDrawer";
 
 const CesiumViewer = dynamic(() => import("./CesiumViewer"), {
   ssr: false,
@@ -580,6 +581,15 @@ const undoProfileMeasurement = () => {
     </button>
   ))}
 </nav>
+{showInspector && selectedBridge && (
+  <BridgeInspectorDrawer
+    bridge={selectedBridge}
+    allBridges={bridges}
+    onClose={() => setShowInspector(false)}
+    onFlyTo={handleFlyTo}
+    onLoadModel={handleLoadModel}
+  />
+)}
 
 
           {/* Panel fitur */}
@@ -771,7 +781,7 @@ const undoProfileMeasurement = () => {
                     <span>
                       {updated ? `Update: ${updated}` : "Menunggu data"}
                     </span>
-                    <span>GeoJSON · Cloudflare R2</span>
+                    <span>Database</span>
                   </div>
                 </div>
               )}
@@ -1477,94 +1487,59 @@ const undoProfileMeasurement = () => {
   </div>
 )}
 
+{activeTool === "info" && (
+  <div className="lintas-feature-content lintas-info-panel">
+    <div className="lintas-section-title">Panduan penggunaan</div>
 
-              {/* INFORMASI */}
-              {activeTool === "info" && (
-                <div className="lintas-feature-content">
-                  <div className="lintas-section-title">
-                    Informasi sistem
-                  </div>
+    <div className="lintas-info-guide">
+      <p>
+        <b>1. Inventaris</b>
+        <span>
+          Pilih jembatan 2D atau 3D untuk mengarahkan kamera dan membuka detail aset.
+        </span>
+      </p>
 
-                  <div className="lintas-system-card">
-                    <span>Sistem koordinat</span>
-                    <b>WGS 84 · EPSG:4326</b>
+      <p>
+        <b>2. Layer Peta</b>
+        <span>
+          Ganti peta dasar serta atur tampilan titik jembatan dan batas kelurahan.
+        </span>
+      </p>
 
-                    <span>Data inventaris</span>
-                    <b>GeoJSON</b>
+      <p>
+        <b>3. Analisis Spasial</b>
+        <span>
+          Gunakan alat ukur jarak/luas, identifikasi elevasi, profil garis (double-click untuk selesai), dan kemiringan lereng.
+        </span>
+      </p>
 
-                    <span>Penyimpanan aset</span>
-                    <b>Cloudflare R2</b>
+      <p>
+        <b>4. Ringkasan Wilayah</b>
+        <span>
+          Klik area kelurahan pada peta untuk melihat jumlah jembatan dan rekap kondisinya.
+        </span>
+      </p>
+    </div>
 
-                    <span>Visualisasi peta</span>
-                    <b>CesiumJS</b>
+    <div className="lintas-info-footer">
+      <div className="lintas-data-note">
+        <span className="lintas-live-dot" />
+        <span>{error ? "Perlu pemeriksaan" : "Terhubung"}</span>
+        <small>{updated || "Belum update"}</small>
+      </div>
 
-                    <span>Terrain</span>
-                    <b>DTM / 3D Terrain</b>
+      <button
+        type="button"
+        className="lintas-info-refresh"
+        onClick={() => void loadData()}
+        disabled={loading}
+      >
+        {loading ? "Memuat data..." : "↻ Perbarui data"}
+      </button>
+    </div>
+  </div>
+)}
 
-                    <span>Basemap aktif</span>
-                    <b>{activeBasemapName}</b>
-
-                    <span>Pembaruan data</span>
-                    <b>{updated || "Belum tersedia"}</b>
-                  </div>
-
-            
-
-                  <div className="lintas-section-title">
-                    Panduan penggunaan
-                  </div>
-
-                  <div className="lintas-info-guide">
-                    <p>
-                      <b>1. Inventaris</b>
-                      <span>
-                        Pilih jembatan 2D atau 3D untuk melihat
-                        lokasi dan informasi aset.
-                      </span>
-                    </p>
-
-                    <p>
-                      <b>2. Layer Peta</b>
-                      <span>
-                        Ganti peta dasar dan atur tampilan layer
-                        tematik.
-                      </span>
-                    </p>
-
-                    <p>
-                      <b>3. Analisis Spasial</b>
-                      <span>
-                        Gunakan alat pengukuran dan identifikasi
-                        elevasi pada peta.
-                      </span>
-                    </p>
-                  </div>
-
-                  <div className="lintas-data-note">
-                    <span className="lintas-live-dot" />
-                    Data inventaris
-                    <b>
-                      {error ? "Perlu pemeriksaan" : "Terhubung"}
-                    </b>
-                  </div>
-
-                  {error && (
-                    <div className="lintas-error-box">
-                      <b>Data belum berhasil dimuat</b>
-                      <span>{error}</span>
-                    </div>
-                  )}
-
-                  <button
-                    type="button"
-                    className="lintas-info-refresh"
-                    onClick={() => void loadData()}
-                    disabled={loading}
-                  >
-                    {loading ? "Memuat data..." : "↻ Perbarui data"}
-                  </button>
-                </div>
-              )}
             </aside>
           )}
 
@@ -1611,94 +1586,6 @@ const undoProfileMeasurement = () => {
             </aside>
           )}
 
-          {/* Detail jembatan */}
-          {showInspector && selectedBridge && (
-            <aside className="lintas-inspector">
-              <div className="lintas-inspector-heading">
-                <span>BRIDGE ASSET · DETAIL</span>
-                <button
-                  type="button"
-                  onClick={() => setShowInspector(false)}
-                  aria-label="Tutup panel"
-                >
-                  ×
-                </button>
-              </div>
-
-              <h2>{selectedBridge.nama}</h2>
-              <p>
-                {selectedBridge.kelurahan},{" "}
-                {selectedBridge.kemantren}
-              </p>
-
-              {selectedBridge.photoUrl && (
-                <img
-                  className="lintas-inspector-photo"
-                  src={selectedBridge.photoUrl}
-                  alt={selectedBridge.nama}
-                />
-              )}
-
-              <div className="lintas-inspector-grid">
-                <div>
-                  <span>Kondisi</span>
-                  <strong>{selectedBridge.kondisi}</strong>
-                </div>
-
-                <div>
-                  <span>Status</span>
-                  <strong>{selectedBridge.status}</strong>
-                </div>
-
-                <div>
-                  <span>Kemantapan</span>
-                  <strong>{selectedBridge.kemantapan}</strong>
-                </div>
-
-                <div>
-                  <span>Kabupaten/Kota</span>
-                  <strong>{selectedBridge.kabupaten}</strong>
-                </div>
-
-                <div>
-                  <span>Ruas jalan</span>
-                  <strong>{selectedBridge.ruasJalan}</strong>
-                </div>
-
-                <div>
-                  <span>Koordinat</span>
-                  <strong>
-                    {selectedBridge.longitude !== null &&
-                    selectedBridge.latitude !== null
-                      ? `${selectedBridge.longitude.toFixed(6)}, ${selectedBridge.latitude.toFixed(6)}`
-                      : "Belum tersedia"}
-                  </strong>
-                </div>
-              </div>
-
-              <button
-                type="button"
-                className="lintas-inspector-load"
-                onClick={() => handleLoadModel(selectedBridge)}
-                disabled={!hasBridge3DModel(selectedBridge)}
-              >
-                {hasBridge3DModel(selectedBridge)
-                  ? "Muat model 3D"
-                  : "Model 3D belum tersedia"}
-              </button>
-            </aside>
-          )}
-
-          
-
-          {/* Metadata peta */}
-          <div className="lintas-map-bottom">
-            <span>WGS 84 · EPSG:4326</span>
-            <span>
-              {mappedCount} / {bridges.length} titik terpetakan
-            </span>
-            <span>{activeBasemapName}</span>
-          </div>
         </section>
       </main>
     </div>

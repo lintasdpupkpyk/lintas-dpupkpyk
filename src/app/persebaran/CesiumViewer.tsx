@@ -4,11 +4,7 @@ import { useEffect, useRef } from "react";
 import type { BridgeMapItem } from "./types";
 import { getBridgeAssetIds } from "./bridgeAssets";
 import { r2Asset } from "@/lib/assets";
-type BasemapType =
-  | "esri"
-  | "osm"
-  | "topographic";
-
+type BasemapType = "esri" | "osm" | "topographic";
 
 type Props = {
   bridges: BridgeMapItem[];
@@ -69,12 +65,9 @@ type MeasurementResult = {
 
 const DATA_URL = "/api/geojson/jembatan";
 const KELURAHAN_DATA_URL = "/api/geojson/kelurahan";
-const DTM_ASSET_ID = 4185927;
+const DTM_ASSET_ID = 6247607;
 
-function createBasemapProvider(
-  Cesium: any,
-  basemap: BasemapType
-) {
+function createBasemapProvider(Cesium: any, basemap: BasemapType) {
   const basemaps: Record<
     BasemapType,
     { url: string; credit: string; maximumLevel: number }
@@ -119,7 +112,7 @@ export default function CesiumViewer({
   compassSignal,
   measurementMode,
   clearMeasurementSignal,
-    finishMeasurementSignal,
+  finishMeasurementSignal,
   undoMeasurementSignal,
   onMeasurementUpdate,
   onFinishMeasurement,
@@ -135,18 +128,18 @@ export default function CesiumViewer({
   const modelLoadSequenceRef = useRef(0);
   const terrainLoadedRef = useRef(false);
   const imageryLayerRef = useRef<any>(null);
-const basemapRef = useRef<BasemapType>(basemap);
-const showBridgesRef = useRef(showBridges);
-const showKelurahanRef = useRef(showKelurahan);
-showBridgesRef.current = showBridges;
-showKelurahanRef.current = showKelurahan;
+  const basemapRef = useRef<BasemapType>(basemap);
+  const showBridgesRef = useRef(showBridges);
+  const showKelurahanRef = useRef(showKelurahan);
+  showBridgesRef.current = showBridges;
+  showKelurahanRef.current = showKelurahan;
   const measurementModeRef = useRef<MeasurementMode>(measurementMode);
   const measurementCallbackRef = useRef(onMeasurementUpdate);
   const measurementPositionsRef = useRef<any[]>([]);
   const measurementPointEntitiesRef = useRef<any[]>([]);
   const measurementShapeEntityRef = useRef<any>(null);
   const finishMeasurementCallbackRef = useRef(onFinishMeasurement);
-finishMeasurementCallbackRef.current = onFinishMeasurement;
+  finishMeasurementCallbackRef.current = onFinishMeasurement;
   const analysisSequenceRef = useRef(0);
   const terrainPromiseRef = useRef<Promise<any> | null>(null);
   measurementModeRef.current = measurementMode;
@@ -198,7 +191,7 @@ finishMeasurementCallbackRef.current = onFinishMeasurement;
     if (positions.length < 3) return 0;
 
     const cartographics = positions.map((position) =>
-      Cesium.Cartographic.fromCartesian(position)
+      Cesium.Cartographic.fromCartesian(position),
     );
 
     const radius = Cesium.Ellipsoid.WGS84.maximumRadius;
@@ -248,57 +241,47 @@ finishMeasurementCallbackRef.current = onFinishMeasurement;
       });
     }
 
-    
-if (
-  (mode === "area" || mode === "slope") &&
-  positions.length >= 2
-) {
-  const shape: any = {
-    polyline: {
-      positions:
-        positions.length >= 3
-          ? [...positions, positions[0]]
-          : positions,
-      width: 3,
-      material: Cesium.Color.fromCssColorString("#FFD166"),
-      clampToGround: true,
-    },
-  };
+    if ((mode === "area" || mode === "slope") && positions.length >= 2) {
+      const shape: any = {
+        polyline: {
+          positions:
+            positions.length >= 3 ? [...positions, positions[0]] : positions,
+          width: 3,
+          material: Cesium.Color.fromCssColorString("#FFD166"),
+          clampToGround: true,
+        },
+      };
 
-  if (positions.length >= 3) {
-    shape.polygon = {
-      hierarchy: new Cesium.PolygonHierarchy(positions),
-      material: Cesium.Color.fromCssColorString("#00D4FF")
-        .withAlpha(0.22),
-      outline: true,
-      outlineColor: Cesium.Color.fromCssColorString("#00D4FF"),
-      heightReference: Cesium.HeightReference.CLAMP_TO_GROUND,
-    };
+      if (positions.length >= 3) {
+        shape.polygon = {
+          hierarchy: new Cesium.PolygonHierarchy(positions),
+          material: Cesium.Color.fromCssColorString("#00D4FF").withAlpha(0.22),
+          outline: true,
+          outlineColor: Cesium.Color.fromCssColorString("#00D4FF"),
+          heightReference: Cesium.HeightReference.CLAMP_TO_GROUND,
+        };
+      }
+
+      measurementShapeEntityRef.current = viewer.entities.add(shape);
+
+      // Hanya mode area yang mengirim hasil luas.
+      // Mode slope dihitung melalui proses Selesai.
+      if (mode === "area") {
+        const areaM2 =
+          positions.length >= 3
+            ? calculateGeodesicArea(Cesium, positions)
+            : undefined;
+
+        measurementCallbackRef.current({
+          mode: "area",
+          areaM2,
+          pointCount: positions.length,
+        });
+      }
+    }
   }
 
-  measurementShapeEntityRef.current = viewer.entities.add(shape);
-
-  // Hanya mode area yang mengirim hasil luas.
-  // Mode slope dihitung melalui proses Selesai.
-  if (mode === "area") {
-    const areaM2 =
-      positions.length >= 3
-        ? calculateGeodesicArea(Cesium, positions)
-        : undefined;
-
-    measurementCallbackRef.current({
-      mode: "area",
-      areaM2,
-      pointCount: positions.length,
-    });
-  }
-}
-  }
-
-  function ensureTerrainLoaded(
-    Cesium: any,
-    viewer: any
-  ): Promise<any> {
+  function ensureTerrainLoaded(Cesium: any, viewer: any): Promise<any> {
     if (terrainLoadedRef.current) {
       return Promise.resolve(viewer.terrainProvider);
     }
@@ -307,8 +290,9 @@ if (
       return terrainPromiseRef.current;
     }
 
-    const promise: Promise<any> = Cesium.CesiumTerrainProvider
-      .fromIonAssetId(DTM_ASSET_ID)
+    const promise: Promise<any> = Cesium.CesiumTerrainProvider.fromIonAssetId(
+      DTM_ASSET_ID,
+    )
       .then((terrain: any) => {
         if (viewer.isDestroyed()) {
           throw new Error("Cesium viewer sudah dihentikan.");
@@ -334,419 +318,337 @@ if (
     return promise;
   }
   function isPointInsidePolygon(
-  longitude: number,
-  latitude: number,
-  polygon: any[]
-) {
-  let inside = false;
-
-  for (
-    let i = 0, j = polygon.length - 1;
-    i < polygon.length;
-    j = i++
+    longitude: number,
+    latitude: number,
+    polygon: any[],
   ) {
-    const xi = polygon[i].longitude;
-    const yi = polygon[i].latitude;
-    const xj = polygon[j].longitude;
-    const yj = polygon[j].latitude;
+    let inside = false;
 
-    const intersect =
-      yi > latitude !== yj > latitude &&
-      longitude <
-        ((xj - xi) * (latitude - yi)) /
-          (yj - yi) +
-          xi;
+    for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
+      const xi = polygon[i].longitude;
+      const yi = polygon[i].latitude;
+      const xj = polygon[j].longitude;
+      const yj = polygon[j].latitude;
 
-    if (intersect) inside = !inside;
-  }
+      const intersect =
+        yi > latitude !== yj > latitude &&
+        longitude < ((xj - xi) * (latitude - yi)) / (yj - yi) + xi;
 
-  return inside;
-}
-
-
-async function calculateElevationProfile(
-  Cesium: any,
-  viewer: any,
-  positions: any[]
-) {
-  if (positions.length < 2) {
-    throw new Error("Profil elevasi membutuhkan minimal dua titik.");
-  }
-
-  await ensureTerrainLoaded(Cesium, viewer);
-
-  const locations: any[] = [];
-  const cumulativeDistances: number[] = [];
-  let totalDistance = 0;
-  const targetSpacingM = 10;
-  const maxSamples = 800;
-
-  // Hitung jarak dan interpolasi setiap segmen garis.
-  const segments: {
-    geodesic: any;
-    distanceM: number;
-  }[] = [];
-
-  for (let i = 1; i < positions.length; i++) {
-    const start = Cesium.Cartographic.fromCartesian(
-      positions[i - 1]
-    );
-    const end = Cesium.Cartographic.fromCartesian(
-      positions[i]
-    );
-
-    const geodesic = new Cesium.EllipsoidGeodesic(
-      start,
-      end
-    );
-
-    const distanceM = geodesic.surfaceDistance;
-
-    if (distanceM > 0) {
-      segments.push({ geodesic, distanceM });
-      totalDistance += distanceM;
-    }
-  }
-
-  if (totalDistance <= 0 || segments.length === 0) {
-    throw new Error("Garis profil tidak memiliki panjang.");
-  }
-
-  let accumulatedDistance = 0;
-
-  for (let segmentIndex = 0; segmentIndex < segments.length; segmentIndex++) {
-    const segment = segments[segmentIndex];
-
-    const sampleCount = Math.max(
-      2,
-      Math.ceil(segment.distanceM / targetSpacingM) + 1
-    );
-
-    for (let i = 0; i < sampleCount; i++) {
-      // Titik awal segmen berikutnya tidak perlu diulang.
-      if (segmentIndex > 0 && i === 0) continue;
-
-      const fraction = i / (sampleCount - 1);
-      const point = segment.geodesic.interpolateUsingFraction(
-        fraction
-      );
-
-      locations.push(
-        new Cesium.Cartographic(
-          point.longitude,
-          point.latitude
-        )
-      );
-
-      cumulativeDistances.push(
-        accumulatedDistance + segment.distanceM * fraction
-      );
+      if (intersect) inside = !inside;
     }
 
-    accumulatedDistance += segment.distanceM;
+    return inside;
   }
 
-  // Batasi jumlah sampel agar analisis tidak terlalu berat.
-  let finalLocations = locations;
-  let finalDistances = cumulativeDistances;
-
-  if (locations.length > maxSamples) {
-    const sampledLocations: any[] = [];
-    const sampledDistances: number[] = [];
-
-    for (let i = 0; i < maxSamples; i++) {
-      const index = Math.round(
-        (i / (maxSamples - 1)) * (locations.length - 1)
-      );
-
-      sampledLocations.push(locations[index]);
-      sampledDistances.push(cumulativeDistances[index]);
+  async function calculateElevationProfile(
+    Cesium: any,
+    viewer: any,
+    positions: any[],
+  ) {
+    if (positions.length < 2) {
+      throw new Error("Profil elevasi membutuhkan minimal dua titik.");
     }
 
-    finalLocations = sampledLocations;
-    finalDistances = sampledDistances;
-  }
+    await ensureTerrainLoaded(Cesium, viewer);
 
-  const sampled = await Cesium.sampleTerrainMostDetailed(
-    viewer.terrainProvider,
-    finalLocations
-  );
+    const locations: any[] = [];
+    const cumulativeDistances: number[] = [];
+    let totalDistance = 0;
+    const targetSpacingM = 10;
+    const maxSamples = 800;
 
-  const profileSamples = sampled
-    .map((point: any, index: number) => ({
-      distanceM: finalDistances[index],
-      elevationM: point.height,
-    }))
-    .filter(
-      (point: any) => Number.isFinite(point.elevationM)
-    );
+    // Hitung jarak dan interpolasi setiap segmen garis.
+    const segments: {
+      geodesic: any;
+      distanceM: number;
+    }[] = [];
 
-  if (profileSamples.length < 2) {
-    throw new Error("Sampel elevasi DTM tidak mencukupi.");
-  }
+    for (let i = 1; i < positions.length; i++) {
+      const start = Cesium.Cartographic.fromCartesian(positions[i - 1]);
+      const end = Cesium.Cartographic.fromCartesian(positions[i]);
 
-  const elevations = profileSamples.map(
-    (point: any) => point.elevationM
-  );
+      const geodesic = new Cesium.EllipsoidGeodesic(start, end);
 
-  const minElevationM = Math.min(...elevations);
-  const maxElevationM = Math.max(...elevations);
+      const distanceM = geodesic.surfaceDistance;
 
-  const minIndex = elevations.indexOf(minElevationM);
-  const maxIndex = elevations.indexOf(maxElevationM);
-
-  const meanElevationM =
-    elevations.reduce((sum: number, value: number) => sum + value, 0) /
-    elevations.length;
-
-  const slopeValues: number[] = [];
-  const slopePercentValues: number[] = [];
-
-  for (let i = 1; i < profileSamples.length; i++) {
-    const previous = profileSamples[i - 1];
-    const current = profileSamples[i];
-
-    const horizontalDistance =
-      current.distanceM - previous.distanceM;
-
-    if (horizontalDistance <= 0) continue;
-
-    const slopePercent =
-      ((current.elevationM - previous.elevationM) /
-        horizontalDistance) *
-      100;
-
-    slopePercentValues.push(Math.abs(slopePercent));
-
-    slopeValues.push(
-      Math.atan(Math.abs(slopePercent) / 100) *
-        (180 / Math.PI)
-    );
-  }
-
-  return {
-    mode: "profile" as const,
-    distanceM: totalDistance,
-    profileSamples,
-    minElevationM,
-    maxElevationM,
-    meanElevationM,
-    highestElevationDistanceM:
-      profileSamples[maxIndex].distanceM,
-    lowestElevationDistanceM:
-      profileSamples[minIndex].distanceM,
-    elevationRangeM: maxElevationM - minElevationM,
-    minSlopeDeg: slopeValues.length
-      ? Math.min(...slopeValues)
-      : 0,
-    maxSlopeDeg: slopeValues.length
-      ? Math.max(...slopeValues)
-      : 0,
-    meanSlopeDeg: slopeValues.length
-      ? slopeValues.reduce((sum, value) => sum + value, 0) /
-        slopeValues.length
-      : 0,
-    maxSlopePercent: slopePercentValues.length
-      ? Math.max(...slopePercentValues)
-      : 0,
-    meanSlopePercent: slopePercentValues.length
-      ? slopePercentValues.reduce((sum, value) => sum + value, 0) /
-        slopePercentValues.length
-      : 0,
-    slopeSampleCount: slopeValues.length,
-    pointCount: positions.length,
-  };
-}
-
-
-async function calculateSlopeAnalysis(
-  Cesium: any,
-  viewer: any,
-  positions: any[]
-) {
-  if (positions.length < 3) return;
-
-  await ensureTerrainLoaded(Cesium, viewer);
-
-  const polygon = positions.map((position) => {
-    const point =
-      Cesium.Cartographic.fromCartesian(position);
-
-    return {
-      longitude: Cesium.Math.toDegrees(point.longitude),
-      latitude: Cesium.Math.toDegrees(point.latitude),
-    };
-  });
-
-  const minLon = Math.min(
-    ...polygon.map((point) => point.longitude)
-  );
-
-  const maxLon = Math.max(
-    ...polygon.map((point) => point.longitude)
-  );
-
-  const minLat = Math.min(
-    ...polygon.map((point) => point.latitude)
-  );
-
-  const maxLat = Math.max(
-    ...polygon.map((point) => point.latitude)
-  );
-
-  const centerLat = (minLat + maxLat) / 2;
-  const lonFactor =
-    111320 * Math.cos(
-      Cesium.Math.toRadians(centerLat)
-    );
-
-  const widthM = (maxLon - minLon) * lonFactor;
-  const heightM = (maxLat - minLat) * 111320;
-
-  const gridCount = 8;
-  const sampleLocations: any[] = [];
-
-  for (let row = 0; row <= gridCount; row++) {
-    for (let col = 0; col <= gridCount; col++) {
-      const longitude =
-        minLon + (maxLon - minLon) * (col / gridCount);
-
-      const latitude =
-        minLat + (maxLat - minLat) * (row / gridCount);
-
-      if (
-        isPointInsidePolygon(
-          longitude,
-          latitude,
-          polygon
-        )
-      ) {
-        sampleLocations.push({
-          longitude,
-          latitude,
-        });
+      if (distanceM > 0) {
+        segments.push({ geodesic, distanceM });
+        totalDistance += distanceM;
       }
     }
-  }
 
-  if (sampleLocations.length === 0) {
-    throw new Error(
-      "Tidak ditemukan titik sampel di dalam area."
-    );
-  }
-
-  const offsetM = 5;
-
-  const samplePositions: any[] = [];
-
-  for (const point of sampleLocations) {
-    const lonOffset =
-      offsetM / (111320 * Math.cos(
-        Cesium.Math.toRadians(point.latitude)
-      ));
-
-    const latOffset = offsetM / 111320;
-
-    samplePositions.push(
-      Cesium.Cartographic.fromDegrees(
-        point.longitude,
-        point.latitude
-      ),
-      Cesium.Cartographic.fromDegrees(
-        point.longitude - lonOffset,
-        point.latitude
-      ),
-      Cesium.Cartographic.fromDegrees(
-        point.longitude + lonOffset,
-        point.latitude
-      ),
-      Cesium.Cartographic.fromDegrees(
-        point.longitude,
-        point.latitude - latOffset
-      ),
-      Cesium.Cartographic.fromDegrees(
-        point.longitude,
-        point.latitude + latOffset
-      )
-    );
-  }
-
-  const sampled = await Cesium.sampleTerrainMostDetailed(
-    viewer.terrainProvider,
-    samplePositions
-  );
-
-  const slopes: number[] = [];
-
-  for (
-    let index = 0;
-    index < sampleLocations.length;
-    index++
-  ) {
-    const base = index * 5;
-
-    const center = sampled[base]?.height;
-    const west = sampled[base + 1]?.height;
-    const east = sampled[base + 2]?.height;
-    const south = sampled[base + 3]?.height;
-    const north = sampled[base + 4]?.height;
-
-    if (
-      ![
-        center,
-        west,
-        east,
-        south,
-        north,
-      ].every(Number.isFinite)
-    ) {
-      continue;
+    if (totalDistance <= 0 || segments.length === 0) {
+      throw new Error("Garis profil tidak memiliki panjang.");
     }
 
-    const dzdx = (east - west) / (2 * offsetM);
-    const dzdy = (north - south) / (2 * offsetM);
+    let accumulatedDistance = 0;
 
-    const slopeDeg =
-      Math.atan(
-        Math.sqrt(dzdx * dzdx + dzdy * dzdy)
-      ) *
-      (180 / Math.PI);
+    for (let segmentIndex = 0; segmentIndex < segments.length; segmentIndex++) {
+      const segment = segments[segmentIndex];
 
-    slopes.push(slopeDeg);
+      const sampleCount = Math.max(
+        2,
+        Math.ceil(segment.distanceM / targetSpacingM) + 1,
+      );
+
+      for (let i = 0; i < sampleCount; i++) {
+        // Titik awal segmen berikutnya tidak perlu diulang.
+        if (segmentIndex > 0 && i === 0) continue;
+
+        const fraction = i / (sampleCount - 1);
+        const point = segment.geodesic.interpolateUsingFraction(fraction);
+
+        locations.push(
+          new Cesium.Cartographic(point.longitude, point.latitude),
+        );
+
+        cumulativeDistances.push(
+          accumulatedDistance + segment.distanceM * fraction,
+        );
+      }
+
+      accumulatedDistance += segment.distanceM;
+    }
+
+    // Batasi jumlah sampel agar analisis tidak terlalu berat.
+    let finalLocations = locations;
+    let finalDistances = cumulativeDistances;
+
+    if (locations.length > maxSamples) {
+      const sampledLocations: any[] = [];
+      const sampledDistances: number[] = [];
+
+      for (let i = 0; i < maxSamples; i++) {
+        const index = Math.round(
+          (i / (maxSamples - 1)) * (locations.length - 1),
+        );
+
+        sampledLocations.push(locations[index]);
+        sampledDistances.push(cumulativeDistances[index]);
+      }
+
+      finalLocations = sampledLocations;
+      finalDistances = sampledDistances;
+    }
+
+    const sampled = await Cesium.sampleTerrainMostDetailed(
+      viewer.terrainProvider,
+      finalLocations,
+    );
+
+    const profileSamples = sampled
+      .map((point: any, index: number) => ({
+        distanceM: finalDistances[index],
+        elevationM: point.height,
+      }))
+      .filter((point: any) => Number.isFinite(point.elevationM));
+
+    if (profileSamples.length < 2) {
+      throw new Error("Sampel elevasi DTM tidak mencukupi.");
+    }
+
+    const elevations = profileSamples.map((point: any) => point.elevationM);
+
+    const minElevationM = Math.min(...elevations);
+    const maxElevationM = Math.max(...elevations);
+
+    const minIndex = elevations.indexOf(minElevationM);
+    const maxIndex = elevations.indexOf(maxElevationM);
+
+    const meanElevationM =
+      elevations.reduce((sum: number, value: number) => sum + value, 0) /
+      elevations.length;
+
+    const slopeValues: number[] = [];
+    const slopePercentValues: number[] = [];
+
+    for (let i = 1; i < profileSamples.length; i++) {
+      const previous = profileSamples[i - 1];
+      const current = profileSamples[i];
+
+      const horizontalDistance = current.distanceM - previous.distanceM;
+
+      if (horizontalDistance <= 0) continue;
+
+      const slopePercent =
+        ((current.elevationM - previous.elevationM) / horizontalDistance) * 100;
+
+      slopePercentValues.push(Math.abs(slopePercent));
+
+      slopeValues.push(
+        Math.atan(Math.abs(slopePercent) / 100) * (180 / Math.PI),
+      );
+    }
+
+    return {
+      mode: "profile" as const,
+      distanceM: totalDistance,
+      profileSamples,
+      minElevationM,
+      maxElevationM,
+      meanElevationM,
+      highestElevationDistanceM: profileSamples[maxIndex].distanceM,
+      lowestElevationDistanceM: profileSamples[minIndex].distanceM,
+      elevationRangeM: maxElevationM - minElevationM,
+      minSlopeDeg: slopeValues.length ? Math.min(...slopeValues) : 0,
+      maxSlopeDeg: slopeValues.length ? Math.max(...slopeValues) : 0,
+      meanSlopeDeg: slopeValues.length
+        ? slopeValues.reduce((sum, value) => sum + value, 0) /
+          slopeValues.length
+        : 0,
+      maxSlopePercent: slopePercentValues.length
+        ? Math.max(...slopePercentValues)
+        : 0,
+      meanSlopePercent: slopePercentValues.length
+        ? slopePercentValues.reduce((sum, value) => sum + value, 0) /
+          slopePercentValues.length
+        : 0,
+      slopeSampleCount: slopeValues.length,
+      pointCount: positions.length,
+    };
   }
 
-  if (!slopes.length) {
-    throw new Error("Perhitungan kemiringan gagal.");
+  async function calculateSlopeAnalysis(
+    Cesium: any,
+    viewer: any,
+    positions: any[],
+  ) {
+    if (positions.length < 3) return;
+
+    await ensureTerrainLoaded(Cesium, viewer);
+
+    const polygon = positions.map((position) => {
+      const point = Cesium.Cartographic.fromCartesian(position);
+
+      return {
+        longitude: Cesium.Math.toDegrees(point.longitude),
+        latitude: Cesium.Math.toDegrees(point.latitude),
+      };
+    });
+
+    const minLon = Math.min(...polygon.map((point) => point.longitude));
+
+    const maxLon = Math.max(...polygon.map((point) => point.longitude));
+
+    const minLat = Math.min(...polygon.map((point) => point.latitude));
+
+    const maxLat = Math.max(...polygon.map((point) => point.latitude));
+
+    const centerLat = (minLat + maxLat) / 2;
+    const lonFactor = 111320 * Math.cos(Cesium.Math.toRadians(centerLat));
+
+    const widthM = (maxLon - minLon) * lonFactor;
+    const heightM = (maxLat - minLat) * 111320;
+
+    const gridCount = 8;
+    const sampleLocations: any[] = [];
+
+    for (let row = 0; row <= gridCount; row++) {
+      for (let col = 0; col <= gridCount; col++) {
+        const longitude = minLon + (maxLon - minLon) * (col / gridCount);
+
+        const latitude = minLat + (maxLat - minLat) * (row / gridCount);
+
+        if (isPointInsidePolygon(longitude, latitude, polygon)) {
+          sampleLocations.push({
+            longitude,
+            latitude,
+          });
+        }
+      }
+    }
+
+    if (sampleLocations.length === 0) {
+      throw new Error("Tidak ditemukan titik sampel di dalam area.");
+    }
+
+    const offsetM = 5;
+
+    const samplePositions: any[] = [];
+
+    for (const point of sampleLocations) {
+      const lonOffset =
+        offsetM / (111320 * Math.cos(Cesium.Math.toRadians(point.latitude)));
+
+      const latOffset = offsetM / 111320;
+
+      samplePositions.push(
+        Cesium.Cartographic.fromDegrees(point.longitude, point.latitude),
+        Cesium.Cartographic.fromDegrees(
+          point.longitude - lonOffset,
+          point.latitude,
+        ),
+        Cesium.Cartographic.fromDegrees(
+          point.longitude + lonOffset,
+          point.latitude,
+        ),
+        Cesium.Cartographic.fromDegrees(
+          point.longitude,
+          point.latitude - latOffset,
+        ),
+        Cesium.Cartographic.fromDegrees(
+          point.longitude,
+          point.latitude + latOffset,
+        ),
+      );
+    }
+
+    const sampled = await Cesium.sampleTerrainMostDetailed(
+      viewer.terrainProvider,
+      samplePositions,
+    );
+
+    const slopes: number[] = [];
+
+    for (let index = 0; index < sampleLocations.length; index++) {
+      const base = index * 5;
+
+      const center = sampled[base]?.height;
+      const west = sampled[base + 1]?.height;
+      const east = sampled[base + 2]?.height;
+      const south = sampled[base + 3]?.height;
+      const north = sampled[base + 4]?.height;
+
+      if (![center, west, east, south, north].every(Number.isFinite)) {
+        continue;
+      }
+
+      const dzdx = (east - west) / (2 * offsetM);
+      const dzdy = (north - south) / (2 * offsetM);
+
+      const slopeDeg =
+        Math.atan(Math.sqrt(dzdx * dzdx + dzdy * dzdy)) * (180 / Math.PI);
+
+      slopes.push(slopeDeg);
+    }
+
+    if (!slopes.length) {
+      throw new Error("Perhitungan kemiringan gagal.");
+    }
+
+    const areaM2 = calculateGeodesicArea(Cesium, positions);
+
+    const meanSlopeDeg =
+      slopes.reduce((sum, value) => sum + value, 0) / slopes.length;
+
+    return {
+      mode: "slope" as const,
+      areaM2,
+      minSlopeDeg: Math.min(...slopes),
+      maxSlopeDeg: Math.max(...slopes),
+      meanSlopeDeg,
+      meanSlopePercent: Math.tan(Cesium.Math.toRadians(meanSlopeDeg)) * 100,
+      slopeSampleCount: slopes.length,
+      pointCount: positions.length,
+    };
   }
-
-  const areaM2 = calculateGeodesicArea(
-    Cesium,
-    positions
-  );
-
-  const meanSlopeDeg =
-    slopes.reduce((sum, value) => sum + value, 0) /
-    slopes.length;
-
-  return {
-    mode: "slope" as const,
-    areaM2,
-    minSlopeDeg: Math.min(...slopes),
-    maxSlopeDeg: Math.max(...slopes),
-    meanSlopeDeg,
-    meanSlopePercent:
-      Math.tan(
-        Cesium.Math.toRadians(meanSlopeDeg)
-      ) * 100,
-    slopeSampleCount: slopes.length,
-    pointCount: positions.length,
-  };
-}
   function findBridgeForEntity(entity: any, Cesium: any) {
     const currentBridges = bridgesRef.current;
 
     const entityId = String(entity.id ?? "");
-    const entityName = String(entity.name ?? "").trim().toLowerCase();
+    const entityName = String(entity.name ?? "")
+      .trim()
+      .toLowerCase();
 
     const time = Cesium.JulianDate.now();
 
@@ -757,8 +659,7 @@ async function calculateSlopeAnalysis(
       const position = entity.position.getValue(time);
 
       if (position) {
-        const cartographic =
-          Cesium.Cartographic.fromCartesian(position);
+        const cartographic = Cesium.Cartographic.fromCartesian(position);
 
         longitude = Cesium.Math.toDegrees(cartographic.longitude);
         latitude = Cesium.Math.toDegrees(cartographic.latitude);
@@ -776,16 +677,13 @@ async function calculateSlopeAnalysis(
       let nearestDistance = Infinity;
 
       for (const bridge of currentBridges) {
-        if (
-          bridge.longitude === null ||
-          bridge.latitude === null
-        ) {
+        if (bridge.longitude === null || bridge.latitude === null) {
           continue;
         }
 
         const distance = Math.hypot(
           bridge.longitude - longitude,
-          bridge.latitude - latitude
+          bridge.latitude - latitude,
         );
 
         if (distance < nearestDistance) {
@@ -803,7 +701,9 @@ async function calculateSlopeAnalysis(
   }
 
   function getConditionIconUrl(condition: unknown): string | null {
-    const value = String(condition ?? "").trim().toLowerCase();
+    const value = String(condition ?? "")
+      .trim()
+      .toLowerCase();
     let code: number | null = null;
 
     const numericMatch = value.match(/^([0-5])(?:\s|[:.-]|$)/);
@@ -835,18 +735,14 @@ async function calculateSlopeAnalysis(
     return code === null ? null : r2Asset(filenames[code]);
   }
 
-  function styleGeoJsonEntities(
-    dataSource: any,
-    Cesium: any
-  ) {
+  function styleGeoJsonEntities(dataSource: any, Cesium: any) {
     const entities = dataSource.entities.values;
 
     for (const entity of entities) {
       const bridge = findBridgeForEntity(entity, Cesium);
 
       const isSelected =
-        bridge !== null &&
-        selectedBridgeRef.current?.id === bridge.id;
+        bridge !== null && selectedBridgeRef.current?.id === bridge.id;
       if (entity.position) {
         const propertyCondition = entity.properties?.kondisi;
         const geoJsonCondition =
@@ -925,7 +821,7 @@ async function calculateSlopeAnalysis(
     Cesium: any,
     selectedName: string | null,
     basemap: BasemapType,
-    hoveredName: string | null = null
+    hoveredName: string | null = null,
   ) {
     if (!dataSource) return;
 
@@ -972,26 +868,29 @@ async function calculateSlopeAnalysis(
         entities
           .filter((entity: any) => entity.polygon)
           .map((entity: any): string =>
-            normalizeAreaName(getPropertyValue(entity, "NAME_3", Cesium))
+            normalizeAreaName(getPropertyValue(entity, "NAME_3", Cesium)),
           )
-          .filter((name: string) => name.length > 0)
-      )
+          .filter((name: string) => name.length > 0),
+      ),
     ).sort();
 
     const isOsm = basemap !== "esri";
-const kemantrenPalette = isOsm ? osmPalette : satellitePalette;
+    const kemantrenPalette = isOsm ? osmPalette : satellitePalette;
 
     const kemantrenColorByKey = new Map<string, string>();
     kemantrenKeys.forEach((key, index) => {
       kemantrenColorByKey.set(
         key,
-        kemantrenPalette[index % kemantrenPalette.length]
+        kemantrenPalette[index % kemantrenPalette.length],
       );
     });
 
-    const previousHighlight = (dataSource as any).__kelurahanHighlightEntities as any[] | undefined;
+    const previousHighlight = (dataSource as any)
+      .__kelurahanHighlightEntities as any[] | undefined;
     if (previousHighlight) {
-      previousHighlight.forEach((highlight) => dataSource.entities.remove(highlight));
+      previousHighlight.forEach((highlight) =>
+        dataSource.entities.remove(highlight),
+      );
     }
     (dataSource as any).__kelurahanHighlightEntities = [];
 
@@ -1007,22 +906,25 @@ const kemantrenPalette = isOsm ? osmPalette : satellitePalette;
       const isSelected = selectedKey !== "" && entityKey === selectedKey;
       const isHovered = hoveredKey !== "" && entityKey === hoveredKey;
 
-      const fillColor =
-        kemantrenColorByKey.get(kemantrenKey) ?? "#D4DCE5";
+      const fillColor = kemantrenColorByKey.get(kemantrenKey) ?? "#D4DCE5";
 
       const fillAlpha = isSelected
-        ? isOsm ? 0.78 : 0.68
-        : isOsm ? 0.76 : 0.35;
+        ? isOsm
+          ? 0.78
+          : 0.68
+        : isOsm
+          ? 0.76
+          : 0.35;
 
-      entity.polygon.material = Cesium.Color.fromCssColorString(fillColor)
-        .withAlpha(fillAlpha);
+      entity.polygon.material =
+        Cesium.Color.fromCssColorString(fillColor).withAlpha(fillAlpha);
 
       entity.polygon.outline = true;
       entity.polygon.outlineColor = isHovered
         ? Cesium.Color.fromCssColorString("#FFD166").withAlpha(1)
         : Cesium.Color.fromCssColorString("#FFFFFF").withAlpha(
-          isOsm ? 0.94 : 0.82
-        );
+            isOsm ? 0.94 : 0.82,
+          );
       entity.polygon.outlineWidth = isHovered ? 2.5 : isOsm ? 1.5 : 1;
       entity.polygon.height = 0;
       entity.polygon.heightReference = Cesium.HeightReference.CLAMP_TO_GROUND;
@@ -1032,9 +934,10 @@ const kemantrenPalette = isOsm ? osmPalette : satellitePalette;
 
     if (selectedEntity?.polygon?.hierarchy) {
       const hierarchyProperty = selectedEntity.polygon.hierarchy;
-      const hierarchy = typeof hierarchyProperty.getValue === "function"
-        ? hierarchyProperty.getValue(Cesium.JulianDate.now())
-        : hierarchyProperty;
+      const hierarchy =
+        typeof hierarchyProperty.getValue === "function"
+          ? hierarchyProperty.getValue(Cesium.JulianDate.now())
+          : hierarchyProperty;
       const positions = hierarchy?.positions;
 
       if (positions && positions.length >= 2) {
@@ -1094,8 +997,7 @@ const kemantrenPalette = isOsm ? osmPalette : satellitePalette;
 
         cesiumRef.current = Cesium;
 
-        const token =
-          process.env.NEXT_PUBLIC_CESIUM_ION_TOKEN ?? "";
+        const token = process.env.NEXT_PUBLIC_CESIUM_ION_TOKEN ?? "";
 
         if (token) {
           Cesium.Ion.defaultAccessToken = token;
@@ -1129,10 +1031,9 @@ const kemantrenPalette = isOsm ? osmPalette : satellitePalette;
 
         localViewer.scene.screenSpaceCameraController.enableInputs = true;
 
-        imageryLayerRef.current =
-          localViewer.imageryLayers.addImageryProvider(
-            createBasemapProvider(Cesium, basemapRef.current)
-          );
+        imageryLayerRef.current = localViewer.imageryLayers.addImageryProvider(
+          createBasemapProvider(Cesium, basemapRef.current),
+        );
 
         localViewer.scene.globe.depthTestAgainstTerrain = false;
         localViewer.scene.globe.enableLighting = true;
@@ -1142,18 +1043,13 @@ const kemantrenPalette = isOsm ? osmPalette : satellitePalette;
           (error: unknown) => {
             console.warn(
               "DTM belum tersedia. Pengukuran sementara menggunakan ellipsoid.",
-              error
+              error,
             );
-          }
+          },
         );
 
-
         localViewer.camera.setView({
-          destination: Cesium.Cartesian3.fromDegrees(
-            105,
-            -2,
-            25000000
-          ),
+          destination: Cesium.Cartesian3.fromDegrees(105, -2, 25000000),
           orientation: {
             heading: 0,
             pitch: Cesium.Math.toRadians(-90),
@@ -1162,11 +1058,7 @@ const kemantrenPalette = isOsm ? osmPalette : satellitePalette;
         });
 
         localViewer.camera.flyTo({
-          destination: Cesium.Cartesian3.fromDegrees(
-            110.3695,
-            -7.8356,
-            18000
-          ),
+          destination: Cesium.Cartesian3.fromDegrees(110.3695, -7.8356, 18000),
           duration: 6,
           orientation: {
             heading: Cesium.Math.toRadians(0),
@@ -1175,54 +1067,53 @@ const kemantrenPalette = isOsm ? osmPalette : satellitePalette;
           },
           easingFunction: Cesium.EasingFunction.CUBIC_IN_OUT,
         });
-        ;
-
         console.log("Memuat GeoJSON melalui API:", DATA_URL);
 
-        const dataSource =
-          await Cesium.GeoJsonDataSource.load(DATA_URL, {
-            clampToGround: true,
-            markerSize: 10,
-            markerColor: Cesium.Color.CYAN,
-            stroke: Cesium.Color.CYAN,
-            strokeWidth: 3,
-          });
+        const dataSource = await Cesium.GeoJsonDataSource.load(DATA_URL, {
+          clampToGround: true,
+          markerSize: 10,
+          markerColor: Cesium.Color.CYAN,
+          stroke: Cesium.Color.CYAN,
+          strokeWidth: 3,
+        });
 
-        if (
-          cancelled ||
-          localViewer.isDestroyed()
-        ) {
+        if (cancelled || localViewer.isDestroyed()) {
           return;
         }
 
         await localViewer.dataSources.add(dataSource);
 
         dataSourceRef.current = dataSource;
-dataSource.show = showBridgesRef.current;
+        dataSource.show = showBridgesRef.current;
 
-styleGeoJsonEntities(dataSource, Cesium);
+        styleGeoJsonEntities(dataSource, Cesium);
 
         try {
           const kelurahanSource = await Cesium.GeoJsonDataSource.load(
             KELURAHAN_DATA_URL,
-            { clampToGround: true, stroke: Cesium.Color.WHITE, strokeWidth: 1, fill: Cesium.Color.TRANSPARENT }
+            {
+              clampToGround: true,
+              stroke: Cesium.Color.WHITE,
+              strokeWidth: 1,
+              fill: Cesium.Color.TRANSPARENT,
+            },
           );
 
           if (!cancelled && !localViewer.isDestroyed()) {
             await localViewer.dataSources.add(kelurahanSource);
             kelurahanDataSourceRef.current = kelurahanSource;
-kelurahanSource.show = showKelurahanRef.current;
+            kelurahanSource.show = showKelurahanRef.current;
 
-styleKelurahanEntities(
-  kelurahanSource,
-  Cesium,
-  selectedKelurahanRef.current,
-  basemapRef.current
-);
+            styleKelurahanEntities(
+              kelurahanSource,
+              Cesium,
+              selectedKelurahanRef.current,
+              basemapRef.current,
+            );
             console.log(
               "GeoJSON kelurahan berhasil dimuat:",
               kelurahanSource.entities.values.length,
-              "kelurahan"
+              "kelurahan",
             );
           }
         } catch (kelurahanError) {
@@ -1232,7 +1123,7 @@ styleKelurahanEntities(
         console.log(
           "GeoJSON berhasil dimuat ke Cesium:",
           dataSource.entities.values.length,
-          "entities"
+          "entities",
         );
 
         const hoverTooltip = document.createElement("div");
@@ -1251,66 +1142,66 @@ styleKelurahanEntities(
         localViewer.container.appendChild(hoverTooltip);
         hoverTooltipRef.current = hoverTooltip;
 
-        localViewer.screenSpaceEventHandler.setInputAction(
-          (movement: any) => {
-            if (measurementModeRef.current !== "none") {
-              hoverTooltip.style.display = "none";
-              localViewer.container.style.cursor = "crosshair";
-              return;
-            }
+        localViewer.screenSpaceEventHandler.setInputAction((movement: any) => {
+          if (measurementModeRef.current !== "none") {
+            hoverTooltip.style.display = "none";
+            localViewer.container.style.cursor = "crosshair";
+            return;
+          }
 
-            const picked = localViewer.scene.pick(movement.endPosition);
-            const entity = Cesium.defined(picked) ? picked.id : null;
-            const kelurahanName = entity?.polygon
-              ? String(getPropertyValue(entity, "NAME_4", Cesium) ?? "").trim()
-              : "";
-            const kemantrenName = entity?.polygon
-              ? String(getPropertyValue(entity, "NAME_3", Cesium) ?? "").trim()
-              : "";
-            const isKelurahan = Boolean(
-              kelurahanName && kelurahanDataSourceRef.current?.entities.values.includes(entity)
-            );
+          const picked = localViewer.scene.pick(movement.endPosition);
+          const entity = Cesium.defined(picked) ? picked.id : null;
+          const kelurahanName = entity?.polygon
+            ? String(getPropertyValue(entity, "NAME_4", Cesium) ?? "").trim()
+            : "";
+          const kemantrenName = entity?.polygon
+            ? String(getPropertyValue(entity, "NAME_3", Cesium) ?? "").trim()
+            : "";
+          const isKelurahan = Boolean(
+            kelurahanName &&
+            kelurahanDataSourceRef.current?.entities.values.includes(entity),
+          );
 
-            if (!isKelurahan) {
-              if (hoveredKelurahanRef.current) {
-                hoveredKelurahanRef.current = null;
-                styleKelurahanEntities(
-                  kelurahanDataSourceRef.current,
-                  Cesium,
-                  selectedKelurahanRef.current,
-                  basemapRef.current,
-                  null
-                );
-              }
-              hoverTooltip.style.display = "none";
-              localViewer.container.style.cursor = "default";
-              return;
-            }
-
-            if (normalizeAreaName(hoveredKelurahanRef.current) !== normalizeAreaName(kelurahanName)) {
-              hoveredKelurahanRef.current = kelurahanName;
+          if (!isKelurahan) {
+            if (hoveredKelurahanRef.current) {
+              hoveredKelurahanRef.current = null;
               styleKelurahanEntities(
                 kelurahanDataSourceRef.current,
                 Cesium,
                 selectedKelurahanRef.current,
                 basemapRef.current,
-                kelurahanName
+                null,
               );
             }
+            hoverTooltip.style.display = "none";
+            localViewer.container.style.cursor = "default";
+            return;
+          }
 
-            hoverTooltip.innerHTML = `<strong>${kelurahanName.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c] ?? c))}</strong>${kemantrenName ? `<div style="opacity:.78">${kemantrenName.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c] ?? c))}</div>` : ""}<div style="margin-top:4px;opacity:.68">Klik untuk melihat ringkasan</div>`;
-            hoverTooltip.style.display = "block";
-            hoverTooltip.style.left = `${movement.endPosition.x + 14}px`;
-            hoverTooltip.style.top = `${movement.endPosition.y + 14}px`;
-            localViewer.container.style.cursor = "pointer";
-          },
-          Cesium.ScreenSpaceEventType.MOUSE_MOVE
-        );
+          if (
+            normalizeAreaName(hoveredKelurahanRef.current) !==
+            normalizeAreaName(kelurahanName)
+          ) {
+            hoveredKelurahanRef.current = kelurahanName;
+            styleKelurahanEntities(
+              kelurahanDataSourceRef.current,
+              Cesium,
+              selectedKelurahanRef.current,
+              basemapRef.current,
+              kelurahanName,
+            );
+          }
+
+          hoverTooltip.innerHTML = `<strong>${kelurahanName.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c] ?? c)}</strong>${kemantrenName ? `<div style="opacity:.78">${kemantrenName.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c] ?? c)}</div>` : ""}<div style="margin-top:4px;opacity:.68">Klik untuk melihat ringkasan</div>`;
+          hoverTooltip.style.display = "block";
+          hoverTooltip.style.left = `${movement.endPosition.x + 14}px`;
+          hoverTooltip.style.top = `${movement.endPosition.y + 14}px`;
+          localViewer.container.style.cursor = "pointer";
+        }, Cesium.ScreenSpaceEventType.MOUSE_MOVE);
 
         localViewer.screenSpaceEventHandler.setInputAction(
           async (movement: any) => {
             const mode = measurementModeRef.current;
-
 
             if (mode !== "none") {
               const scene = localViewer.scene;
@@ -1318,157 +1209,145 @@ styleKelurahanEntities(
 
               const ray = camera.getPickRay(movement.position);
 
-              let cartesian = ray
-                ? scene.globe.pick(ray, scene)
-                : undefined;
+              let cartesian = ray ? scene.globe.pick(ray, scene) : undefined;
 
               if (!cartesian) {
                 cartesian = camera.pickEllipsoid(
                   movement.position,
-                  Cesium.Ellipsoid.WGS84
+                  Cesium.Ellipsoid.WGS84,
                 );
               }
 
               if (!cartesian) return;
 
-              const cartographic =
-                Cesium.Cartographic.fromCartesian(cartesian);
+              const cartographic = Cesium.Cartographic.fromCartesian(cartesian);
 
               if (mode === "identify") {
-  // Hentikan mode identifikasi segera setelah satu titik dipilih.
-  // Ini mencegah klik berikutnya diproses sebagai identifikasi baru.
-  measurementModeRef.current = "none";
-  localViewer.container.style.cursor = "default";
+                // Hentikan mode identifikasi segera setelah satu titik dipilih.
+                // Ini mencegah klik berikutnya diproses sebagai identifikasi baru.
+                measurementModeRef.current = "none";
+                localViewer.container.style.cursor = "default";
 
-  let elevationM = cartographic.height;
+                let elevationM = cartographic.height;
 
-  try {
-    if (
-      terrainLoadedRef.current &&
-      viewerRef.current?.terrainProvider
-    ) {
-      const sampled = await Cesium.sampleTerrainMostDetailed(
-        viewerRef.current.terrainProvider,
-        [
-          Cesium.Cartographic.fromDegrees(
-            Cesium.Math.toDegrees(cartographic.longitude),
-            Cesium.Math.toDegrees(cartographic.latitude)
-          ),
-        ]
-      );
+                try {
+                  if (
+                    terrainLoadedRef.current &&
+                    viewerRef.current?.terrainProvider
+                  ) {
+                    const sampled = await Cesium.sampleTerrainMostDetailed(
+                      viewerRef.current.terrainProvider,
+                      [
+                        Cesium.Cartographic.fromDegrees(
+                          Cesium.Math.toDegrees(cartographic.longitude),
+                          Cesium.Math.toDegrees(cartographic.latitude),
+                        ),
+                      ],
+                    );
 
-      if (
-        sampled[0] &&
-        Number.isFinite(sampled[0].height)
-      ) {
-        elevationM = sampled[0].height;
-      }
-    }
-  } catch (error) {
-    console.warn("Gagal mengambil elevasi DTM:", error);
-  }
+                    if (sampled[0] && Number.isFinite(sampled[0].height)) {
+                      elevationM = sampled[0].height;
+                    }
+                  }
+                } catch (error) {
+                  console.warn("Gagal mengambil elevasi DTM:", error);
+                }
 
-  // Pastikan viewer masih tersedia.
-  if (localViewer.isDestroyed()) return;
+                // Pastikan viewer masih tersedia.
+                if (localViewer.isDestroyed()) return;
 
-  measurementCallbackRef.current({
-    mode: "identify",
-    longitude: Cesium.Math.toDegrees(cartographic.longitude),
-    latitude: Cesium.Math.toDegrees(cartographic.latitude),
-    elevationM,
-    pointCount: 1,
-  });
+                measurementCallbackRef.current({
+                  mode: "identify",
+                  longitude: Cesium.Math.toDegrees(cartographic.longitude),
+                  latitude: Cesium.Math.toDegrees(cartographic.latitude),
+                  elevationM,
+                  pointCount: 1,
+                });
 
-  clearMeasurementEntities();
+                clearMeasurementEntities();
 
-  const marker = localViewer.entities.add({
-    position: cartesian,
-    point: {
-      pixelSize: 13,
-      color: Cesium.Color.YELLOW,
-      outlineColor: Cesium.Color.WHITE,
-      outlineWidth: 2,
-      disableDepthTestDistance: Number.POSITIVE_INFINITY,
-    },
-  });
+                const marker = localViewer.entities.add({
+                  position: cartesian,
+                  point: {
+                    pixelSize: 13,
+                    color: Cesium.Color.YELLOW,
+                    outlineColor: Cesium.Color.WHITE,
+                    outlineWidth: 2,
+                    disableDepthTestDistance: Number.POSITIVE_INFINITY,
+                  },
+                });
 
-  measurementPointEntitiesRef.current.push(marker);
+                measurementPointEntitiesRef.current.push(marker);
 
-  return;
-}
+                return;
+              }
 
-if (mode === "profile") {
-  measurementPositionsRef.current.push(cartesian);
+              if (mode === "profile") {
+                measurementPositionsRef.current.push(cartesian);
 
-  const marker = localViewer.entities.add({
-    position: cartesian,
-    point: {
-      pixelSize: 11,
-      color: Cesium.Color.fromCssColorString("#34D399"),
-      outlineColor: Cesium.Color.WHITE,
-      outlineWidth: 2,
-      disableDepthTestDistance: Number.POSITIVE_INFINITY,
-    },
-  });
+                const marker = localViewer.entities.add({
+                  position: cartesian,
+                  point: {
+                    pixelSize: 11,
+                    color: Cesium.Color.fromCssColorString("#34D399"),
+                    outlineColor: Cesium.Color.WHITE,
+                    outlineWidth: 2,
+                    disableDepthTestDistance: Number.POSITIVE_INFINITY,
+                  },
+                });
 
-  measurementPointEntitiesRef.current.push(marker);
+                measurementPointEntitiesRef.current.push(marker);
 
-  // Gambar ulang garis mengikuti semua titik yang dipilih.
-  if (measurementShapeEntityRef.current) {
-    localViewer.entities.remove(
-      measurementShapeEntityRef.current
-    );
-    measurementShapeEntityRef.current = null;
-  }
+                // Gambar ulang garis mengikuti semua titik yang dipilih.
+                if (measurementShapeEntityRef.current) {
+                  localViewer.entities.remove(
+                    measurementShapeEntityRef.current,
+                  );
+                  measurementShapeEntityRef.current = null;
+                }
 
-  const positions = [...measurementPositionsRef.current];
+                const positions = [...measurementPositionsRef.current];
 
-  if (positions.length >= 2) {
-    measurementShapeEntityRef.current =
-      localViewer.entities.add({
-        polyline: {
-          positions,
-          width: 4,
-          material: Cesium.Color.fromCssColorString("#34D399"),
-          clampToGround: true,
-        },
-      });
-  }
+                if (positions.length >= 2) {
+                  measurementShapeEntityRef.current = localViewer.entities.add({
+                    polyline: {
+                      positions,
+                      width: 4,
+                      material: Cesium.Color.fromCssColorString("#34D399"),
+                      clampToGround: true,
+                    },
+                  });
+                }
 
-  return;
-}
+                return;
+              }
               measurementPositionsRef.current.push(cartesian);
-if (mode === "slope") {
-  if (measurementPositionsRef.current.length >= 3) {
-    const positions = [
-      ...measurementPositionsRef.current,
-    ];
+              if (mode === "slope") {
+                if (measurementPositionsRef.current.length >= 3) {
+                  const positions = [...measurementPositionsRef.current];
 
-    try {
-      const result = await calculateSlopeAnalysis(
-        Cesium,
-        localViewer,
-        positions
-      );
+                  try {
+                    const result = await calculateSlopeAnalysis(
+                      Cesium,
+                      localViewer,
+                      positions,
+                    );
 
-      if (
-        !localViewer.isDestroyed() &&
-        result &&
-        measurementModeRef.current === "slope"
-      ) {
-        measurementCallbackRef.current(result);
-      }
-    } catch (error) {
-      console.error(
-        "Analisis kemiringan lereng gagal:",
-        error
-      );
-    }
-  }
+                    if (
+                      !localViewer.isDestroyed() &&
+                      result &&
+                      measurementModeRef.current === "slope"
+                    ) {
+                      measurementCallbackRef.current(result);
+                    }
+                  } catch (error) {
+                    console.error("Analisis kemiringan lereng gagal:", error);
+                  }
+                }
 
-  drawMeasurement(Cesium);
-  return;
-}
+                drawMeasurement(Cesium);
+                return;
+              }
               const marker = localViewer.entities.add({
                 position: cartesian,
                 point: {
@@ -1508,76 +1387,64 @@ if (mode === "slope") {
             if (entity.polygon && String(kelurahanName ?? "").trim()) {
               onSelectKelurahanRef.current(
                 String(kelurahanName).trim(),
-                String(kemantrenName ?? "").trim()
+                String(kemantrenName ?? "").trim(),
               );
             }
           },
-          Cesium.ScreenSpaceEventType.LEFT_CLICK
+          Cesium.ScreenSpaceEventType.LEFT_CLICK,
         );
-localViewer.screenSpaceEventHandler.setInputAction(
-  () => {
-    if (measurementModeRef.current !== "profile") return;
+        localViewer.screenSpaceEventHandler.setInputAction(() => {
+          if (measurementModeRef.current !== "profile") return;
 
-    const positions = measurementPositionsRef.current;
+          const positions = measurementPositionsRef.current;
 
-    if (positions.length < 2) {
-      console.warn(
-        "Profil elevasi membutuhkan minimal dua titik."
-      );
-      return;
-    }
+          if (positions.length < 2) {
+            console.warn("Profil elevasi membutuhkan minimal dua titik.");
+            return;
+          }
 
-    // Double-click dapat menghasilkan dua LEFT_CLICK
-    // pada lokasi yang hampir sama. Hapus salah satunya.
-    if (positions.length >= 3) {
-      const last = positions[positions.length - 1];
-      const previous = positions[positions.length - 2];
+          // Double-click dapat menghasilkan dua LEFT_CLICK
+          // pada lokasi yang hampir sama. Hapus salah satunya.
+          if (positions.length >= 3) {
+            const last = positions[positions.length - 1];
+            const previous = positions[positions.length - 2];
 
-      const duplicateDistance =
-        Cesium.Cartesian3.distance(last, previous);
+            const duplicateDistance = Cesium.Cartesian3.distance(
+              last,
+              previous,
+            );
 
-      if (duplicateDistance < 2) {
-        positions.pop();
+            if (duplicateDistance < 2) {
+              positions.pop();
 
-        const lastMarker =
-          measurementPointEntitiesRef.current.pop();
+              const lastMarker = measurementPointEntitiesRef.current.pop();
 
-        if (lastMarker) {
-          localViewer.entities.remove(lastMarker);
-        }
+              if (lastMarker) {
+                localViewer.entities.remove(lastMarker);
+              }
 
-        if (measurementShapeEntityRef.current) {
-          localViewer.entities.remove(
-            measurementShapeEntityRef.current
-          );
-          measurementShapeEntityRef.current = null;
-        }
+              if (measurementShapeEntityRef.current) {
+                localViewer.entities.remove(measurementShapeEntityRef.current);
+                measurementShapeEntityRef.current = null;
+              }
 
-        if (positions.length >= 2) {
-          measurementShapeEntityRef.current =
-            localViewer.entities.add({
-              polyline: {
-                positions: [...positions],
-                width: 4,
-                material: Cesium.Color.fromCssColorString(
-                  "#34D399"
-                ),
-                clampToGround: true,
-              },
-            });
-        }
-      }
-    }
+              if (positions.length >= 2) {
+                measurementShapeEntityRef.current = localViewer.entities.add({
+                  polyline: {
+                    positions: [...positions],
+                    width: 4,
+                    material: Cesium.Color.fromCssColorString("#34D399"),
+                    clampToGround: true,
+                  },
+                });
+              }
+            }
+          }
 
-    finishMeasurementCallbackRef.current();
-  },
-  Cesium.ScreenSpaceEventType.LEFT_DOUBLE_CLICK
-);
+          finishMeasurementCallbackRef.current();
+        }, Cesium.ScreenSpaceEventType.LEFT_DOUBLE_CLICK);
       } catch (error) {
-        console.error(
-          "Cesium initialization / GeoJSON error:",
-          error
-        );
+        console.error("Cesium initialization / GeoJSON error:", error);
       }
     }
 
@@ -1586,10 +1453,7 @@ localViewer.screenSpaceEventHandler.setInputAction(
     return () => {
       cancelled = true;
 
-      if (
-        localViewer &&
-        !localViewer.isDestroyed()
-      ) {
+      if (localViewer && !localViewer.isDestroyed()) {
         localViewer.destroy();
       }
 
@@ -1611,7 +1475,6 @@ localViewer.screenSpaceEventHandler.setInputAction(
     };
   }, []);
 
-
   useEffect(() => {
     measurementModeRef.current = measurementMode;
 
@@ -1620,117 +1483,108 @@ localViewer.screenSpaceEventHandler.setInputAction(
     clearMeasurementEntities();
   }, [measurementMode]);
 
+  useEffect(() => {
+    if (clearMeasurementSignal <= 0) return;
 
-useEffect(() => {
-  if (clearMeasurementSignal <= 0) return;
-
-  clearMeasurementEntities();
-}, [clearMeasurementSignal]);
-
-useEffect(() => {
-  if (undoMeasurementSignal <= 0) return;
-
-  const viewer = viewerRef.current;
-  const Cesium = cesiumRef.current;
-
-  if (
-    !viewer ||
-    viewer.isDestroyed() ||
-    !Cesium ||
-    measurementModeRef.current !== "profile"
-  ) {
-    return;
-  }
-
-  const positions = measurementPositionsRef.current;
-
-  if (positions.length === 0) return;
-
-  positions.pop();
-
-  const lastMarker = measurementPointEntitiesRef.current.pop();
-
-  if (lastMarker) {
-    viewer.entities.remove(lastMarker);
-  }
-
-  if (measurementShapeEntityRef.current) {
-    viewer.entities.remove(measurementShapeEntityRef.current);
-    measurementShapeEntityRef.current = null;
-  }
-
-  if (positions.length >= 2) {
-    measurementShapeEntityRef.current = viewer.entities.add({
-      polyline: {
-        positions: [...positions],
-        width: 4,
-        material: Cesium.Color.fromCssColorString("#34D399"),
-        clampToGround: true,
-      },
-    });
-  }
-
-  viewer.scene.requestRender();
-}, [undoMeasurementSignal]);
-
-useEffect(() => {
-  if (finishMeasurementSignal <= 0) return;
-
-  const viewer = viewerRef.current;
-  const Cesium = cesiumRef.current;
-
-  if (
-    !viewer ||
-    viewer.isDestroyed() ||
-    !Cesium
-  ) {
-    return;
-  }
-
-  const positions = [...measurementPositionsRef.current];
-
-  if (positions.length < 2) {
-    console.warn("Profil elevasi membutuhkan minimal dua titik.");
-    return;
-  }
-
-  const requestId = ++analysisSequenceRef.current;
-
-  measurementModeRef.current = "none";
-  viewer.container.style.cursor = "default";
-
-  async function finishProfile() {
-    try {
-      const result = await calculateElevationProfile(
-        Cesium,
-        viewer,
-        positions
-      );
-
-      if (
-        !viewer.isDestroyed() &&
-        requestId === analysisSequenceRef.current &&
-        result
-      ) {
-        measurementCallbackRef.current(result);
-      }
-    } catch (error) {
-      console.error("Analisis profil elevasi gagal:", error);
-    }
-  }
-
-  void finishProfile();
-}, [finishMeasurementSignal]);
+    clearMeasurementEntities();
+  }, [clearMeasurementSignal]);
 
   useEffect(() => {
+    if (undoMeasurementSignal <= 0) return;
+
     const viewer = viewerRef.current;
     const Cesium = cesiumRef.current;
 
     if (
       !viewer ||
       viewer.isDestroyed() ||
-      !Cesium
+      !Cesium ||
+      measurementModeRef.current !== "profile"
     ) {
+      return;
+    }
+
+    const positions = measurementPositionsRef.current;
+
+    if (positions.length === 0) return;
+
+    positions.pop();
+
+    const lastMarker = measurementPointEntitiesRef.current.pop();
+
+    if (lastMarker) {
+      viewer.entities.remove(lastMarker);
+    }
+
+    if (measurementShapeEntityRef.current) {
+      viewer.entities.remove(measurementShapeEntityRef.current);
+      measurementShapeEntityRef.current = null;
+    }
+
+    if (positions.length >= 2) {
+      measurementShapeEntityRef.current = viewer.entities.add({
+        polyline: {
+          positions: [...positions],
+          width: 4,
+          material: Cesium.Color.fromCssColorString("#34D399"),
+          clampToGround: true,
+        },
+      });
+    }
+
+    viewer.scene.requestRender();
+  }, [undoMeasurementSignal]);
+
+  useEffect(() => {
+    if (finishMeasurementSignal <= 0) return;
+
+    const viewer = viewerRef.current;
+    const Cesium = cesiumRef.current;
+
+    if (!viewer || viewer.isDestroyed() || !Cesium) {
+      return;
+    }
+
+    const positions = [...measurementPositionsRef.current];
+
+    if (positions.length < 2) {
+      console.warn("Profil elevasi membutuhkan minimal dua titik.");
+      return;
+    }
+
+    const requestId = ++analysisSequenceRef.current;
+
+    measurementModeRef.current = "none";
+    viewer.container.style.cursor = "default";
+
+    async function finishProfile() {
+      try {
+        const result = await calculateElevationProfile(
+          Cesium,
+          viewer,
+          positions,
+        );
+
+        if (
+          !viewer.isDestroyed() &&
+          requestId === analysisSequenceRef.current &&
+          result
+        ) {
+          measurementCallbackRef.current(result);
+        }
+      } catch (error) {
+        console.error("Analisis profil elevasi gagal:", error);
+      }
+    }
+
+    void finishProfile();
+  }, [finishMeasurementSignal]);
+
+  useEffect(() => {
+    const viewer = viewerRef.current;
+    const Cesium = cesiumRef.current;
+
+    if (!viewer || viewer.isDestroyed() || !Cesium) {
       return;
     }
 
@@ -1742,50 +1596,50 @@ useEffect(() => {
     }
 
     const newLayer = viewer.imageryLayers.addImageryProvider(
-      createBasemapProvider(Cesium, basemap)
+      createBasemapProvider(Cesium, basemap),
     );
 
     imageryLayerRef.current = newLayer;
     viewer.scene.requestRender();
   }, [basemap]);
   useEffect(() => {
-  const viewer = viewerRef.current;
-  const source = dataSourceRef.current;
+    const viewer = viewerRef.current;
+    const source = dataSourceRef.current;
 
-  if (!viewer || viewer.isDestroyed() || !source) return;
+    if (!viewer || viewer.isDestroyed() || !source) return;
 
-  source.show = showBridges;
-  viewer.scene.requestRender();
-}, [showBridges]);
+    source.show = showBridges;
+    viewer.scene.requestRender();
+  }, [showBridges]);
 
-useEffect(() => {
-  const viewer = viewerRef.current;
-  const source = kelurahanDataSourceRef.current;
+  useEffect(() => {
+    const viewer = viewerRef.current;
+    const source = kelurahanDataSourceRef.current;
 
-  if (!viewer || viewer.isDestroyed() || !source) return;
+    if (!viewer || viewer.isDestroyed() || !source) return;
 
-  source.show = showKelurahan;
-  viewer.scene.requestRender();
-}, [showKelurahan]);
+    source.show = showKelurahan;
+    viewer.scene.requestRender();
+  }, [showKelurahan]);
   useEffect(() => {
     const viewer = viewerRef.current;
     const Cesium = cesiumRef.current;
     const source = kelurahanDataSourceRef.current;
     if (!viewer || viewer.isDestroyed() || !Cesium || !source) return;
-    styleKelurahanEntities(source, Cesium, selectedKelurahan, basemap, hoveredKelurahanRef.current);
+    styleKelurahanEntities(
+      source,
+      Cesium,
+      selectedKelurahan,
+      basemap,
+      hoveredKelurahanRef.current,
+    );
   }, [selectedKelurahan, basemap]);
-
 
   useEffect(() => {
     const viewer = viewerRef.current;
     const Cesium = cesiumRef.current;
 
-    if (
-      !viewer ||
-      viewer.isDestroyed() ||
-      !Cesium ||
-      compassSignal <= 0
-    ) {
+    if (!viewer || viewer.isDestroyed() || !Cesium || compassSignal <= 0) {
       return;
     }
 
@@ -1799,24 +1653,17 @@ useEffect(() => {
     });
   }, [compassSignal]);
 
-
   useEffect(() => {
     const viewer = viewerRef.current;
     const Cesium = cesiumRef.current;
     const dataSource = dataSourceRef.current;
 
-    if (
-      !viewer ||
-      viewer.isDestroyed() ||
-      !Cesium ||
-      !dataSource
-    ) {
+    if (!viewer || viewer.isDestroyed() || !Cesium || !dataSource) {
       return;
     }
 
     styleGeoJsonEntities(dataSource, Cesium);
   }, [selectedBridge]);
-
 
   useEffect(() => {
     const viewer = viewerRef.current;
@@ -1838,27 +1685,16 @@ useEffect(() => {
     const longitude = bridge.longitude;
     const latitude = bridge.latitude;
 
-    if (
-      longitude === null ||
-      latitude === null
-    ) {
-      console.warn(
-        "Koordinat jembatan tidak tersedia:",
-        bridge.nama
-      );
+    if (longitude === null || latitude === null) {
+      console.warn("Koordinat jembatan tidak tersedia:", bridge.nama);
       return;
     }
 
     viewer.camera.flyTo({
-      destination: Cesium.Cartesian3.fromDegrees(
-        longitude,
-        latitude,
-        1200
-      ),
+      destination: Cesium.Cartesian3.fromDegrees(longitude, latitude, 1200),
       duration: 1.8,
     });
   }, [flyToSignal, selectedBridge]);
-
 
   useEffect(() => {
     const viewer = viewerRef.current;
@@ -1888,42 +1724,26 @@ useEffect(() => {
 
     async function loadBridge3D() {
       try {
-        if (
-          bridge.longitude === null ||
-          bridge.latitude === null
-        ) {
-          console.warn(
-            "[Digital Twin] Koordinat tidak tersedia:",
-            bridge.nama
-          );
+        if (bridge.longitude === null || bridge.latitude === null) {
+          console.warn("[Digital Twin] Koordinat tidak tersedia:", bridge.nama);
           return;
         }
 
         const assetIds = getBridgeAssetIds(bridge);
 
         if (assetIds.length === 0) {
-          console.info(
-            "[Digital Twin] Model 3D belum tersedia:",
-            bridge.nama
-          );
+          console.info("[Digital Twin] Model 3D belum tersedia:", bridge.nama);
           return;
         }
 
-        console.info(
-          "[Digital Twin] Memulai pemuatan:",
-          bridge.nama,
-          assetIds
-        );
+        console.info("[Digital Twin] Memulai pemuatan:", bridge.nama, assetIds);
 
         if (!terrainLoadedRef.current) {
           try {
             await ensureTerrainLoaded(Cesium, viewer);
             console.info("[Digital Twin] DTM berhasil disiapkan.");
           } catch (terrainError) {
-            console.warn(
-              "[Digital Twin] DTM belum tersedia:",
-              terrainError
-            );
+            console.warn("[Digital Twin] DTM belum tersedia:", terrainError);
           }
         }
 
@@ -1934,8 +1754,7 @@ useEffect(() => {
 
           console.info("[Digital Twin] Memuat asset:", assetId);
 
-          const tileset =
-            await Cesium.Cesium3DTileset.fromIonAssetId(assetId);
+          const tileset = await Cesium.Cesium3DTileset.fromIonAssetId(assetId);
 
           if (!isRequestActive()) {
             if (tileset && !tileset.isDestroyed?.()) {
@@ -1947,7 +1766,18 @@ useEffect(() => {
           tileset.maximumScreenSpaceError = 8;
           tileset.maximumNumberOfLoadedTiles = 1000;
           tileset.dynamicScreenSpaceError = true;
+          const centerCartographic = Cesium.Cartographic.fromCartesian(
+            tileset.boundingSphere.center,
+          );
 
+          console.info("[Digital Twin] Posisi asli tileset:", {
+            assetId,
+            longitude: Cesium.Math.toDegrees(centerCartographic.longitude),
+            latitude: Cesium.Math.toDegrees(centerCartographic.latitude),
+            height: centerCartographic.height,
+            bridgeLongitude: bridge.longitude,
+            bridgeLatitude: bridge.latitude,
+          });
           viewer.scene.primitives.add(tileset);
           newTilesets.push(tileset);
 
@@ -1955,10 +1785,7 @@ useEffect(() => {
 
           viewer.scene.requestRender();
 
-          console.info(
-            "[Digital Twin] Asset berhasil ditambahkan:",
-            assetId
-          );
+          console.info("[Digital Twin] Asset berhasil ditambahkan:", assetId);
         }
 
         if (!isRequestActive() || newTilesets.length === 0) {
@@ -1967,32 +1794,26 @@ useEffect(() => {
 
         const primaryTileset = newTilesets[0];
 
-        const radius = Math.max(
-          primaryTileset.boundingSphere?.radius ?? 0,
-          40
-        );
+        const radius = Math.max(primaryTileset.boundingSphere?.radius ?? 0, 40);
 
         await viewer.flyTo(primaryTileset, {
           duration: 2,
           offset: new Cesium.HeadingPitchRange(
             0,
             Cesium.Math.toRadians(-28),
-            Math.max(140, radius * 2.6)
+            Math.max(140, radius * 2.6),
           ),
         });
 
         if (!isRequestActive()) return;
 
-        console.info(
-          "[Digital Twin] Model selesai ditampilkan:",
-          bridge.nama
-        );
+        console.info("[Digital Twin] Model selesai ditampilkan:", bridge.nama);
       } catch (error) {
         if (isRequestActive()) {
           console.error(
             "[Digital Twin] Gagal memuat model:",
             bridge.nama,
-            error
+            error,
           );
         }
 
@@ -2026,7 +1847,6 @@ useEffect(() => {
       }
     };
   }, [modelSignal]);
-
 
   return (
     <div
